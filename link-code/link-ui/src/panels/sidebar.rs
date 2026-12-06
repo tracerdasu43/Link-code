@@ -56,27 +56,9 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     let search = gtk::SearchEntry::new();
     let files_tab = gtk::ToggleButton::new();
 
-    // ---- header ---------------------------------------------------------
-    let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    header.add_css_class("lc-sidebar-header");
-    let tile = icon_tile("lc-utilities-terminal-symbolic", "lc-tile-sm");
-    header.append(&tile);
-    let title = gtk::Label::new(Some("WORKSPACE"));
-    title.add_css_class("lc-section");
-    title.set_xalign(0.0);
-    header.append(&title);
-    let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    spacer.set_hexpand(true);
-    header.append(&spacer);
-    let collapse = gtk::Button::with_label("«");
-    collapse.add_css_class("lc-header-button");
-    collapse.set_tooltip_text(Some("Collapse sidebar (Ctrl+B)"));
-    header.append(&collapse);
-    root.append(&header);
-
     // ---- scrollable column ---------------------------------------------
     let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    column.set_margin_top(2);
+    column.set_margin_top(10);
 
     // Workspace card -----------------------------------------------------
     let card = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -132,20 +114,27 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     threads_spacer.set_hexpand(true);
     threads_head.append(&threads_spacer);
     let new_thread = gtk::Button::from_icon_name("lc-list-add-symbolic");
-    new_thread.add_css_class("lc-plus");
+    new_thread.add_css_class("lc-side-action");
     new_thread.set_tooltip_text(Some("New session"));
     threads_head.append(&new_thread);
+    let collapse = gtk::Button::from_icon_name("lc-go-previous-symbolic");
+    collapse.add_css_class("lc-collapse");
+    collapse.set_tooltip_text(Some("Collapse sidebar (Ctrl+B)"));
+    threads_head.append(&collapse);
     column.append(&threads_head);
     column.append(&history_box);
 
     // PROJECT FILES ------------------------------------------------------
     let files_head = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     files_head.add_css_class("lc-side-section");
+    files_head.add_css_class("lc-files-section");
     let files_toggle = gtk::ToggleButton::new();
-    files_toggle.add_css_class("lc-header-button");
+    files_toggle.add_css_class("lc-disclosure");
     files_toggle.set_active(true);
-    files_toggle.set_child(Some(&gtk::Label::new(Some("▾"))));
-    files_toggle.set_tooltip_text(Some("Collapse project files"));
+    let files_toggle_icon = gtk::Image::from_icon_name("lc-go-down-symbolic");
+    files_toggle_icon.set_pixel_size(12);
+    files_toggle.set_child(Some(&files_toggle_icon));
+    files_toggle.set_tooltip_text(Some("Collapse file tree"));
     files_head.append(&files_toggle);
     let files_label = gtk::Label::new(Some("FILES"));
     files_label.add_css_class("lc-section");
@@ -174,11 +163,15 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
 
     files_toggle.connect_toggled({
         let files_container = files_container.clone();
-        let files_toggle = files_toggle.clone();
-        move |_| {
-            let showing = files_toggle.is_active();
+        let icon = files_toggle_icon.clone();
+        move |button| {
+            let showing = button.is_active();
             files_container.set_visible(showing);
-            files_toggle.set_child(Some(&gtk::Label::new(Some(if showing { "▾" } else { "▸" }))));
+            icon.set_icon_name(Some(if showing {
+                "lc-go-down-symbolic"
+            } else {
+                "lc-go-next-symbolic"
+            }));
         }
     });
 
@@ -445,7 +438,8 @@ fn add_dir_row(
     depth: usize,
 ) {
     let row = row_body(depth);
-    let arrow = gtk::Label::new(Some("▸"));
+    let arrow = gtk::Image::from_icon_name("lc-go-next-symbolic");
+    arrow.set_pixel_size(12);
     arrow.add_css_class("lc-folder-arrow");
     row.append(&arrow);
     let icon = gtk::Image::from_icon_name("lc-folder-symbolic");
@@ -476,7 +470,11 @@ fn add_dir_row(
                 populate_dir(&state, &panel, &children, &path, depth + 1);
             }
             children.set_visible(showing);
-            arrow.set_text(if showing { "▾" } else { "▸" });
+            arrow.set_icon_name(Some(if showing {
+                "lc-go-down-symbolic"
+            } else {
+                "lc-go-next-symbolic"
+            }));
         });
     }
 

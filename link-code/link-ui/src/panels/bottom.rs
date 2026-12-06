@@ -16,9 +16,18 @@ use gtk::prelude::*;
 
 use crate::state::UiState;
 
+/// Palette mirrors of the `lc_*` tokens in `style.css`. A `GtkTextTag` paints
+/// its colours from literal strings and cannot reference CSS named colours,
+/// so the handful the terminal needs are repeated here in one place.
+const TOKEN_ACCENT: &str = "#f2905f";
+const TOKEN_ON_DARK: &str = "#1b0e07";
+const TOKEN_ACCENT2: &str = "#ffb184";
+const TOKEN_OK: &str = "#7fcf9a";
+const TOKEN_MUTE: &str = "#9a918a";
+
 pub struct BottomPanel {
     pub root: gtk::Box,
-    pub notebook: gtk::Notebook,
+    stack: gtk::Stack,
     pub terminal_output: gtk::TextView,
     pub output_view: gtk::TextView,
     pub problems_box: gtk::Box,
@@ -75,53 +84,40 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
     root.add_css_class("lc-bottom");
     root.set_height_request(160);
 
-    let notebook = gtk::Notebook::new();
-    notebook.set_scrollable(true);
-    notebook.add_css_class("lc-notebook");
-    notebook.add_css_class("lc-bg");
-    notebook.set_vexpand(true);
+    // ---- tab strip ------------------------------------------------------
+    let stack = gtk::Stack::new();
+    stack.add_css_class("lc-bottom-stack");
+    stack.set_vexpand(true);
+    stack.set_transition_type(gtk::StackTransitionType::None);
+
+    let strip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    strip.add_css_class("lc-bottom-tabs");
+    let terminal_tab = bottom_tab("Terminal");
+    let output_tab = bottom_tab("Output");
+    let problems_tab = bottom_tab("Problems");
+    terminal_tab.set_active(true);
+    output_tab.set_group(Some(&terminal_tab));
+    problems_tab.set_group(Some(&terminal_tab));
+    strip.append(&terminal_tab);
+    strip.append(&output_tab);
+    strip.append(&problems_tab);
+
+    let strip_spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    strip_spacer.set_hexpand(true);
+    strip.append(&strip_spacer);
+
+    // Right side of the strip: paste, restart and clear as 24px icon buttons.
+    let paste = strip_button("lc-edit-paste-symbolic", "Paste");
+    let restart = strip_button("lc-view-refresh-symbolic", "Restart shell");
+    let clear = strip_button("lc-user-trash-symbolic", "Clear terminal");
+    strip.append(&paste);
+    strip.append(&restart);
+    strip.append(&clear);
+    root.append(&strip);
 
     // ---- terminal -------------------------------------------------------
     let terminal_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
     terminal_page.add_css_class("lc-bg");
-
-    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    bar.add_css_class("lc-terminal-bar");
-    bar.set_margin_start(8);
-    bar.set_margin_end(6);
-    bar.set_margin_top(2);
-    bar.set_margin_bottom(1);
-    let title = gtk::Label::new(Some("TERMINAL"));
-    title.add_css_class("lc-section");
-    title.add_css_class("lc-tiny");
-    bar.append(&title);
-    let shell_label = gtk::Label::new(Some(
-        state
-            .workspace_path()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "no folder open".to_string())
-            .as_str(),
-    ));
-    shell_label.add_css_class("lc-tiny");
-    shell_label.add_css_class("lc-terminal-path");
-    shell_label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-    shell_label.set_hexpand(true);
-    shell_label.set_xalign(0.0);
-    shell_label.set_margin_start(6);
-    bar.append(&shell_label);
-    let paste = gtk::Button::with_label("Paste");
-    paste.add_css_class("lc-ghost");
-    paste.add_css_class("lc-tiny");
-    bar.append(&paste);
-    let clear = gtk::Button::with_label("Clear");
-    clear.add_css_class("lc-ghost");
-    clear.add_css_class("lc-tiny");
-    bar.append(&clear);
-    let restart = gtk::Button::with_label("Restart");
-    restart.add_css_class("lc-ghost");
-    restart.add_css_class("lc-tiny");
-    bar.append(&restart);
-    terminal_page.append(&bar);
 
     let terminal_buffer = gtk::TextBuffer::new(None);
     let terminal_output = gtk::TextView::with_buffer(&terminal_buffer);
@@ -130,10 +126,10 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
     terminal_output.set_cursor_visible(false);
     terminal_output.set_can_focus(true);
     terminal_output.set_wrap_mode(gtk::WrapMode::None);
-    terminal_output.set_left_margin(10);
-    terminal_output.set_right_margin(8);
-    terminal_output.set_top_margin(4);
-    terminal_output.set_bottom_margin(6);
+    terminal_output.set_left_margin(12);
+    terminal_output.set_right_margin(12);
+    terminal_output.set_top_margin(10);
+    terminal_output.set_bottom_margin(10);
     terminal_output.add_css_class("lc-code");
     terminal_output.add_css_class("lc-terminal");
     let terminal_scroll = gtk::ScrolledWindow::builder()
@@ -160,7 +156,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
         cols: 80,
     }));
 
-    notebook.append_page(&terminal_page, Some(&tab_label("Terminal")));
+    stack.add_named(&terminal_page, Some("terminal"));
 
     // ---- output ---------------------------------------------------------
     let output_buffer = gtk::TextBuffer::new(None);
@@ -179,7 +175,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
         .child(&output_view)
         .build();
     output_scroll.add_css_class("lc-bg");
-    notebook.append_page(&output_scroll, Some(&tab_label("Output")));
+    stack.add_named(&output_scroll, Some("output"));
 
     // ---- problems -------------------------------------------------------
     let problems_box = gtk::Box::new(gtk::Orientation::Vertical, 2);
@@ -198,13 +194,27 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
         .child(&problems_box)
         .build();
     problems_scroll.add_css_class("lc-bg");
-    notebook.append_page(&problems_scroll, Some(&tab_label("Problems")));
+    stack.add_named(&problems_scroll, Some("problems"));
 
-    root.append(&notebook);
+    root.append(&stack);
+
+    // Keep the strip buttons in step with the stack.
+    for (button, name) in [
+        (&terminal_tab, "terminal"),
+        (&output_tab, "output"),
+        (&problems_tab, "problems"),
+    ] {
+        let stack = stack.clone();
+        button.connect_toggled(move |button| {
+            if button.is_active() {
+                stack.set_visible_child_name(name);
+            }
+        });
+    }
 
     let panel = Rc::new(BottomPanel {
         root,
-        notebook,
+        stack,
         terminal_output: terminal_output.clone(),
         output_view,
         problems_box,
@@ -429,30 +439,24 @@ pub fn build(state: &Rc<UiState>) -> Rc<BottomPanel> {
             .view
             .show_message("Open a folder to start a terminal (Ctrl+O).");
     }
-    // Keep the workspace hint honest when the folder changes.
-    {
-        let shell_label = shell_label.clone();
-        let state = state.clone();
-        glib::timeout_add_local(Duration::from_millis(500), move || {
-            let text = state
-                .workspace_path()
-                .map(|path| path.display().to_string())
-                .unwrap_or_else(|| "no folder open".to_string());
-            if shell_label.text() != text {
-                shell_label.set_text(&text);
-            }
-            glib::ControlFlow::Continue
-        });
-    }
 
     panel
 }
 
-fn tab_label(text: &str) -> gtk::Label {
-    let label = gtk::Label::new(Some(text));
-    label.add_css_class("lc-section");
-    label.add_css_class("lc-tiny");
-    label
+/// One toggle in the bottom tab strip.
+fn bottom_tab(text: &str) -> gtk::ToggleButton {
+    let button = gtk::ToggleButton::with_label(text);
+    button.add_css_class("lc-bottom-tab");
+    button
+}
+
+/// A 24px icon action on the right of the bottom tab strip.
+fn strip_button(icon: &str, tooltip: &str) -> gtk::Button {
+    let button = gtk::Button::from_icon_name(icon);
+    button.add_css_class("lc-strip-btn");
+    button.set_valign(gtk::Align::Center);
+    button.set_tooltip_text(Some(tooltip));
+    button
 }
 
 impl BottomPanel {
@@ -466,18 +470,13 @@ impl BottomPanel {
     }
 
     pub fn show(&self, tab: &str) {
-        for index in 0..self.notebook.n_pages() {
-            if let Some(page) = self.notebook.nth_page(Some(index)) {
-                if let Some(child) = self.notebook.tab_label(&page) {
-                    if let Some(label) = child.downcast_ref::<gtk::Label>() {
-                        if label.text() == tab {
-                            self.notebook.set_current_page(Some(index));
-                            return;
-                        }
-                    }
-                }
-            }
-        }
+        let name = match tab {
+            "Terminal" | "terminal" => "terminal",
+            "Output" | "output" => "output",
+            "Problems" | "problems" => "problems",
+            _ => return,
+        };
+        self.stack.set_visible_child_name(name);
     }
 
     pub fn terminal(&self) -> &gtk::TextView {
@@ -520,6 +519,10 @@ struct TerminalView {
     cursor_tag: gtk::TextTag,
     /// Salmon tag used for the working directory inside the shell prompt.
     directory_tag: gtk::TextTag,
+    /// Green tag for the `user@host` prefix of the prompt.
+    host_tag: gtk::TextTag,
+    /// Muted tag for the `$`/`#` prompt character.
+    prompt_tag: gtk::TextTag,
     /// Paths to highlight, longest first (full path before `~/...`).
     directories: RefCell<Vec<String>>,
     /// Measured for the PTY size instead of the text view, whose width grows
@@ -536,18 +539,28 @@ impl TerminalView {
         let cursor_tag = buffer
             .create_tag(Some("terminal-cursor"), &[])
             .expect("cursor tag");
-        cursor_tag.set_property("background", "#f2905f");
-        cursor_tag.set_property("foreground", "#1b0e07");
+        cursor_tag.set_property("background", TOKEN_ACCENT);
+        cursor_tag.set_property("foreground", TOKEN_ON_DARK);
         let directory_tag = buffer
             .create_tag(Some("terminal-directory"), &[])
             .expect("directory tag");
-        directory_tag.set_property("foreground", "#ffb184");
+        directory_tag.set_property("foreground", TOKEN_ACCENT2);
+        let host_tag = buffer
+            .create_tag(Some("terminal-host"), &[])
+            .expect("host tag");
+        host_tag.set_property("foreground", TOKEN_OK);
+        let prompt_tag = buffer
+            .create_tag(Some("terminal-prompt"), &[])
+            .expect("prompt tag");
+        prompt_tag.set_property("foreground", TOKEN_MUTE);
         Rc::new(Self {
             view,
             buffer,
             parser: RefCell::new(vt100::Parser::new(24, 80, 2000)),
             cursor_tag,
             directory_tag,
+            host_tag,
+            prompt_tag,
             directories: RefCell::new(Vec::new()),
             viewport,
         })
@@ -679,6 +692,33 @@ impl TerminalView {
             .to_string();
         let text = text.as_str();
         let line_offset = line_start.offset();
+
+        // Paint `user@host` in the success colour and the trailing `$`/`#`
+        // prompt character in the muted colour, so the shell prompt reads the
+        // way the design specifies even though ANSI colours are ignored.
+        if let Some(colon) = text.find(':') {
+            if let Some(at) = text[..colon].find('@') {
+                let lead = text.len() - text.trim_start().len();
+                if lead <= at {
+                    let start_char = text[..lead].chars().count();
+                    let end_char = text[..colon].chars().count();
+                    let start = self.buffer.iter_at_offset(line_offset + start_char as i32);
+                    let end = self.buffer.iter_at_offset(line_offset + end_char as i32);
+                    self.buffer.apply_tag(&self.host_tag, &start, &end);
+                }
+            }
+        }
+        let trimmed_end = text.trim_end();
+        if let Some((last_byte, last_char)) = trimmed_end.char_indices().last() {
+            if matches!(last_char, '$' | '#' | '%') {
+                let start_char = trimmed_end[..last_byte].chars().count();
+                let start = self.buffer.iter_at_offset(line_offset + start_char as i32);
+                let mut end = start;
+                end.forward_char();
+                self.buffer.apply_tag(&self.prompt_tag, &start, &end);
+            }
+        }
+
         let mut search_from = 0;
         for token in text.split_whitespace() {
             let Some(found) = text[search_from..].find(token) else {
