@@ -49,6 +49,7 @@
 @define-color lc_ok_tint     rgba(127, 207, 154, 0.14);
 @define-color lc_ok_border   rgba(127, 207, 154, 0.50);
 @define-color lc_err_tint    rgba(229, 118, 107, 0.14);
+@define-color lc_err_hover   rgba(229, 118, 107, 0.24);
 @define-color lc_err_border  rgba(229, 118, 107, 0.50);
 @define-color lc_add_tint    rgba(127, 207, 154, 0.12);
 @define-color lc_del_tint    rgba(229, 118, 107, 0.12);
@@ -1125,6 +1126,106 @@ window.lc-dialog, .lc-dialog > contents {
 .lc-dialog-scroll { background-color: @lc_surf; }
 .lc-icon-24 { min-width: 24px; min-height: 24px; }
 .lc-eye { min-width: 30px; min-height: 30px; }
+
+/* Destructive dialog action: red tint, never the orange accent. */
+button.lc-destructive {
+  background-image: none;
+  background-color: @lc_err_tint;
+  border: 1px solid @lc_err_border;
+  border-radius: 9px;
+  padding: 0 16px;
+  min-height: 32px;
+  font-size: 12px;
+  color: @lc_err;
+}
+button.lc-destructive:hover { background-color: @lc_err_hover; }
+button.lc-destructive:disabled { background-color: @lc_surf; color: @lc_muted2; border-color: @lc_line2; }
+
+/* Narrow confirmation dialog. */
+.lc-confirm-body { padding: 16px 18px; }
+.lc-confirm-text { font-size: 12.5px; color: @lc_mute; }
+
+/* Invalid form field (empty rename, bad value). */
+entry.lc-invalid,
+entry.lc-field.lc-invalid {
+  border-color: @lc_err;
+  box-shadow: 0 0 0 3px @lc_err_tint;
+}
+
+/* Approval / permission prompt. */
+.lc-approval .lc-approval-card {
+  background-color: @lc_soft;
+  border: 1px solid @lc_accl;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* Command palette. */
+.lc-palette-searchrow { padding: 10px 10px 6px 10px; }
+searchentry.lc-palette-entry {
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 9px;
+  padding: 3px 9px;
+  color: @lc_text;
+}
+searchentry.lc-palette-entry:focus-within {
+  border-color: @lc_acc;
+  box-shadow: 0 0 0 3px @lc_soft;
+}
+.lc-palette-list { background-color: transparent; padding: 0 6px 8px 6px; }
+.lc-palette-list row {
+  background-color: transparent;
+  border-radius: 7px;
+  border-left: 2px solid transparent;
+  min-height: 28px;
+}
+.lc-palette-list row:hover { background-color: @lc_raise; }
+.lc-palette-list row:selected {
+  background-color: @lc_soft;
+  border-left-color: @lc_acc;
+}
+button.lc-palette-item {
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 7px;
+  padding: 0;
+  min-height: 28px;
+  box-shadow: none;
+}
+.lc-palette-title { font-size: 12.5px; color: @lc_text; }
+.lc-palette-sub { font-size: 11px; color: @lc_faint; }
+
+/* Keyboard shortcut chip (commands, welcome shortcuts). */
+.lc-kbd {
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  font-size: 10px;
+  color: @lc_faint;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* Toasts. */
+toast {
+  background-color: @lc_surf;
+  color: @lc_text;
+  border: 1px solid @lc_line2;
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 10px 30px -12px @lc_shadow;
+}
+toast > widget { background-color: transparent; }
+toast button {
+  background: transparent;
+  background-image: none;
+  border: none;
+  color: @lc_acc;
+  font-weight: 600;
+}
 
 /* Section nav strip directly under the header. */
 .lc-dialog-nav {

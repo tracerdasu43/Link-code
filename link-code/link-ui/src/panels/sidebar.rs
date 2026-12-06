@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::gio;
 
 use link_core::session::Session;
 
+use crate::dialogs::chrome;
 use crate::state::UiState;
 
 const SKIP_DIRS: &[&str] = &[
@@ -846,68 +846,41 @@ fn prompt_rename(
     id: &str,
     current: &str,
 ) {
-    let Some(widgets) = state.widgets() else {
-        return;
-    };
-    let dialog = adw::Window::builder()
-        .title("Rename thread")
-        .modal(true)
-        .transient_for(&widgets.window)
-        .default_width(380)
-        .build();
-    dialog.add_css_class("lc-dialog");
+    let dialog = chrome::Dialog::new(state, "Rename thread");
+    dialog.window.set_default_size(380, -1);
 
-    let header = gtk::HeaderBar::new();
-    header.add_css_class("lc-header");
-    header.set_show_title_buttons(true);
-
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    body.set_margin_start(16);
-    body.set_margin_end(16);
-    body.set_margin_top(14);
-    body.set_margin_bottom(16);
-
-    let label = gtk::Label::new(Some("THREAD NAME"));
-    label.add_css_class("lc-form-label");
-    label.set_xalign(0.0);
-    body.append(&label);
-    let entry = gtk::Entry::new();
-    entry.set_text(current);
-    entry.add_css_class("lc-input");
+    let body = chrome::body_box();
+    body.set_spacing(6);
+    body.append(&chrome::mini_label("Thread name"));
+    let entry = chrome::text_field(current, "Thread name", false, |_| {});
+    entry.set_hexpand(true);
     body.append(&entry);
+    dialog.root.append(&body);
 
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    buttons.set_halign(gtk::Align::End);
-    buttons.set_margin_top(4);
     let cancel = gtk::Button::with_label("Cancel");
-    cancel.add_css_class("lc-ghost");
+    cancel.add_css_class("lc-secondary");
     let save = gtk::Button::with_label("Save");
     save.add_css_class("lc-primary");
-    buttons.append(&cancel);
-    buttons.append(&save);
-    body.append(&buttons);
-
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&body));
-    dialog.set_content(Some(&toolbar));
+    dialog.add_footer(&cancel);
+    dialog.add_footer(&save);
 
     {
-        let dialog = dialog.clone();
-        cancel.connect_clicked(move |_| dialog.close());
+        let window = dialog.window.clone();
+        cancel.connect_clicked(move |_| window.close());
     }
     {
         let state = state.clone();
         let panel = panel.clone();
-        let dialog = dialog.clone();
+        let window = dialog.window.clone();
         let entry = entry.clone();
         let id = id.to_string();
         save.connect_clicked(move |_| {
             let title = entry.text().trim().to_string();
             if title.is_empty() {
-                entry.add_css_class("lc-error");
+                entry.add_css_class("lc-invalid");
                 return;
             }
+            entry.remove_css_class("lc-invalid");
             if let Some(workspace) = state.workspace_path() {
                 if let Ok(mut session) = state.session_store.load(&workspace, &id) {
                     session.rename(title.clone());
@@ -920,51 +893,41 @@ fn prompt_rename(
                 }
             }
             refresh_history(&state, &panel);
-            dialog.close();
+            window.close();
         });
     }
 
     dialog.present();
     entry.grab_focus();
+    entry.select_region(0, -1);
 }
 
 fn confirm_delete(state: &Rc<UiState>, panel: &Rc<SidebarPanel>, id: &str) {
-    let Some(widgets) = state.widgets() else {
-        return;
-    };
-    let dialog = gtk::AlertDialog::builder()
-        .modal(true)
-        .message("Delete this thread?")
-        .detail("The conversation will be removed from disk.")
-        .buttons(["Cancel", "Delete"])
-        .cancel_button(0)
-        .default_button(0)
-        .build();
-    let state = state.clone();
+    let state_cb = state.clone();
     let panel = panel.clone();
     let id = id.to_string();
-    dialog.choose(
-        Some(&widgets.window),
-        None::<&gio::Cancellable>,
-        move |result| {
-            if !matches!(result, Ok(1)) {
-                return;
+    let dialog = chrome::confirm(
+        state,
+        "Delete thread?",
+        "The conversation will be removed from disk.",
+        "Delete",
+        move || {
+            if let Some(workspace) = state_cb.workspace_path() {
+                let _ = state_cb.session_store.delete(&workspace, &id);
             }
-            if let Some(workspace) = state.workspace_path() {
-                let _ = state.session_store.delete(&workspace, &id);
-            }
-            let active = state
+            let active = state_cb
                 .session
                 .borrow()
                 .as_ref()
                 .map(|session| session.id == id)
                 .unwrap_or(false);
             if active {
-                forget_active_session(&state);
+                forget_active_session(&state_cb);
             }
-            refresh_history(&state, &panel);
+            refresh_history(&state_cb, &panel);
         },
     );
+    dialog.present();
 }
 
 fn forget_active_session(state: &Rc<UiState>) {

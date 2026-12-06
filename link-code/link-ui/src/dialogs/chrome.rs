@@ -33,6 +33,13 @@ impl Dialog {
     /// surface, a 42px header carrying a centred title and a close button, and
     /// Escape-to-close bound at capture phase.
     pub fn new(state: &Rc<UiState>, title: &str) -> Rc<Self> {
+        let parent = state.widgets().map(|widgets| widgets.window.clone());
+        Self::with_parent(parent.as_ref().map(|window| window.upcast_ref::<gtk::Window>()), title)
+    }
+
+    /// Build the frame without a [`UiState`], for callers (the approval and
+    /// question prompts) that only hold the parent window.
+    pub fn with_parent(parent: Option<&gtk::Window>, title: &str) -> Rc<Self> {
         let window = gtk::Window::builder()
             .title(title)
             .modal(true)
@@ -40,8 +47,8 @@ impl Dialog {
             .default_width(540)
             .build();
         window.add_css_class("lc-dialog");
-        if let Some(parent) = state.widgets().map(|widgets| widgets.window.clone()) {
-            window.set_transient_for(Some(&parent));
+        if let Some(parent) = parent {
+            window.set_transient_for(Some(parent));
         }
 
         let header = gtk::HeaderBar::new();
@@ -122,6 +129,55 @@ impl Dialog {
     pub fn present(&self) {
         self.window.present();
     }
+}
+
+/// A narrow confirmation dialog (~380): the question is the header title, the
+/// body is one or two muted lines, and the destructive action is a red-tinted
+/// button rather than the orange accent. Confirm closes the dialog and then
+/// runs `on_confirm`.
+pub fn confirm(
+    state: &Rc<UiState>,
+    title: &str,
+    body: &str,
+    confirm_label: &str,
+    on_confirm: impl Fn() + 'static,
+) -> Rc<Dialog> {
+    let dialog = Dialog::new(state, title);
+    dialog.window.set_default_size(380, -1);
+
+    if !body.is_empty() {
+        let body_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        body_box.add_css_class("lc-confirm-body");
+        let body_label = gtk::Label::new(Some(body));
+        body_label.add_css_class("lc-confirm-text");
+        body_label.set_xalign(0.0);
+        body_label.set_wrap(true);
+        body_label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        body_box.append(&body_label);
+        dialog.root.append(&body_box);
+    }
+
+    let cancel = gtk::Button::with_label("Cancel");
+    cancel.add_css_class("lc-secondary");
+    {
+        let window = dialog.window.clone();
+        cancel.connect_clicked(move |_| window.close());
+    }
+
+    let confirm = gtk::Button::with_label(confirm_label);
+    confirm.add_css_class("lc-destructive");
+    {
+        let window = dialog.window.clone();
+        let on_confirm = Rc::new(on_confirm);
+        confirm.connect_clicked(move |_| {
+            window.close();
+            on_confirm();
+        });
+    }
+
+    dialog.add_footer(&cancel);
+    dialog.add_footer(&confirm);
+    dialog
 }
 
 /// A 28px header icon button.

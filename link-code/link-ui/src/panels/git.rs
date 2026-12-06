@@ -13,6 +13,7 @@ use gtk::prelude::*;
 
 use link_core::git;
 
+use crate::dialogs::chrome;
 use crate::github::{self, GitHubRepo, GitHubUser, GITHUB_TOKEN_KEY};
 use crate::state::UiState;
 
@@ -260,44 +261,14 @@ pub fn build(state: &Rc<UiState>) -> Rc<GitPanel> {
 /// The panel owns all of its state, so a fresh one is built for each visit and
 /// always reflects the current workspace. Escape closes the dialog.
 pub fn present(state: &Rc<UiState>) {
-    let window = gtk::Window::builder()
-        .title("Git")
-        .modal(true)
-        .resizable(true)
-        .default_width(940)
-        .default_height(600)
-        .build();
-    window.add_css_class("lc-dialog");
-    window.add_css_class("lc-git-window");
-    if let Some(parent) = state.widgets().map(|widgets| widgets.window.clone()) {
-        window.set_transient_for(Some(&parent));
-    }
-
-    let header = gtk::HeaderBar::new();
-    let title = gtk::Label::new(Some("Git"));
-    title.add_css_class("title");
-    header.set_title_widget(Some(&title));
-    window.set_titlebar(Some(&header));
-
-    {
-        let dialog = window.clone();
-        let key = gtk::EventControllerKey::new();
-        key.set_propagation_phase(gtk::PropagationPhase::Capture);
-        key.connect_key_pressed(move |_, keyval, _, _| {
-            if keyval == gtk::gdk::Key::Escape {
-                dialog.close();
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
-        window.add_controller(key);
-    }
+    let dialog = chrome::Dialog::new(state, "Git");
+    dialog.window.set_default_size(940, 600);
+    dialog.window.add_css_class("lc-git-window");
 
     let panel = build(state);
     panel.refresh(state);
-    window.set_child(Some(&panel.root));
-    window.present();
+    dialog.root.append(&panel.root);
+    dialog.present();
 }
 
 fn wire(panel: &Rc<GitPanel>, state: &Rc<UiState>) {

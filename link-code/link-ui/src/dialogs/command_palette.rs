@@ -11,6 +11,7 @@ use crate::state::UiState;
 struct Item {
     title: String,
     subtitle: String,
+    kbd: String,
     action: Rc<dyn Fn()>,
 }
 
@@ -38,6 +39,16 @@ pub fn present(state: &Rc<UiState>) {
         items.push(Item {
             title: title.to_string(),
             subtitle: subtitle.to_string(),
+            kbd: String::new(),
+            action,
+        });
+    };
+
+    let add_kbd = |items: &mut Vec<Item>, title: &str, kbd: &str, action: Rc<dyn Fn()>| {
+        items.push(Item {
+            title: title.to_string(),
+            subtitle: String::new(),
+            kbd: kbd.to_string(),
             action,
         });
     };
@@ -116,7 +127,7 @@ pub fn present(state: &Rc<UiState>) {
     }
     {
         let state = state.clone();
-        add(
+        add_kbd(
             &mut items,
             "Focus agent input",
             "Ctrl+L",
@@ -125,7 +136,7 @@ pub fn present(state: &Rc<UiState>) {
     }
     {
         let state = state.clone();
-        add(
+        add_kbd(
             &mut items,
             "Save file",
             "Ctrl+S",
@@ -146,7 +157,7 @@ pub fn present(state: &Rc<UiState>) {
     }
     {
         let state = state.clone();
-        add(
+        add_kbd(
             &mut items,
             "Stop the agent",
             "Esc",
@@ -249,6 +260,7 @@ fn quick_open_item(state: &Rc<UiState>, root: &Path, path: PathBuf) -> Item {
     Item {
         title,
         subtitle,
+        kbd: String::new(),
         action: Rc::new(move || crate::panels::editor::open_file(&state, &path)),
     }
 }
@@ -283,23 +295,17 @@ fn build_palette(state: &Rc<UiState>, title_text: &str, placeholder: &str) -> Pa
         .default_height(400)
         .build();
     window.add_css_class("lc-dialog");
+    window.add_css_class("lc-palette");
     if let Some(parent) = state.widgets().map(|widgets| widgets.window.clone()) {
         window.set_transient_for(Some(&parent));
     }
 
-    let header = gtk::HeaderBar::new();
-    let title = gtk::Label::new(Some(title_text));
-    title.add_css_class("lc-section");
-    title.add_css_class("lc-accent");
-    header.set_title_widget(Some(&title));
-    window.set_titlebar(Some(&header));
-
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.add_css_class("lc-root");
+    root.add_css_class("lc-dialog-root");
 
     let search = gtk::SearchEntry::new();
     search.set_placeholder_text(Some(placeholder));
-    search.add_css_class("lc-input");
+    search.add_css_class("lc-palette-entry");
     {
         // `GtkSearchEntry` consumes Escape to stop search, so the window's key
         // controller never sees it. Its `stop-search` signal is the reliable
@@ -307,14 +313,13 @@ fn build_palette(state: &Rc<UiState>, title_text: &str, placeholder: &str) -> Pa
         let window = window.clone();
         search.connect_stop_search(move |_| window.close());
     }
-    search.set_margin_start(10);
-    search.set_margin_end(10);
-    search.set_margin_top(10);
-    search.set_margin_bottom(6);
-    root.append(&search);
+    let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    search_row.add_css_class("lc-palette-searchrow");
+    search_row.append(&search);
+    root.append(&search_row);
 
     let list = gtk::ListBox::new();
-    list.add_css_class("lc-treeview");
+    list.add_css_class("lc-palette-list");
     list.set_selection_mode(gtk::SelectionMode::Single);
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -350,27 +355,34 @@ fn build_palette(state: &Rc<UiState>, title_text: &str, placeholder: &str) -> Pa
                 if shown > 300 {
                     break;
                 }
-                let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
-                row.set_margin_start(8);
-                row.set_margin_end(8);
-                row.set_margin_top(5);
-                row.set_margin_bottom(5);
+                let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+                row.set_margin_start(10);
+                row.set_margin_end(10);
+                row.set_margin_top(3);
+                row.set_margin_bottom(3);
                 let name = gtk::Label::new(Some(&item.title));
+                name.add_css_class("lc-palette-title");
                 name.set_xalign(0.0);
+                name.set_hexpand(true);
                 name.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 row.append(&name);
                 if !item.subtitle.is_empty() {
                     let subtitle = gtk::Label::new(Some(&item.subtitle));
-                    subtitle.add_css_class("lc-tiny");
-                    subtitle.add_css_class("lc-dim");
-                    subtitle.set_xalign(0.0);
+                    subtitle.add_css_class("lc-palette-sub");
+                    subtitle.set_xalign(1.0);
                     subtitle.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
                     row.append(&subtitle);
+                }
+                if !item.kbd.is_empty() {
+                    let kbd = gtk::Label::new(Some(&item.kbd));
+                    kbd.add_css_class("lc-kbd");
+                    kbd.set_valign(gtk::Align::Center);
+                    row.append(&kbd);
                 }
                 let action = item.action.clone();
                 first_actions.borrow_mut().push(action.clone());
                 let button = gtk::Button::builder().child(&row).has_frame(false).build();
-                button.add_css_class("lc-recent-row");
+                button.add_css_class("lc-palette-item");
                 {
                     let action = action.clone();
                     let window = window_for_rebuild.clone();
