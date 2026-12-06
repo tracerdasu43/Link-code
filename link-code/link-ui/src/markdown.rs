@@ -118,8 +118,11 @@ pub fn inline_markup(text: &str) -> String {
         .into_owned();
     out = code_regex()
         .replace_all(&out, |caps: &regex::Captures| {
+            // Inline code: JetBrains Mono, accent-light on the raised surface.
+            // Pango markup cannot round the span corners, so the 4px radius
+            // from the spec is approximated by the surrounding padding.
             format!(
-                "<span font_family=\"JetBrains Mono\" foreground=\"#ffb184\" background=\"#292522\"> {} </span>",
+                "<span font_family=\"JetBrains Mono\" size=\"11px\" foreground=\"#ffb184\" background=\"#292522\">\u{2009}{}\u{2009}</span>",
                 &caps[1]
             )
         })

@@ -38,6 +38,8 @@ pub struct AgentPanel {
     pub root: gtk::Box,
     pub chat_list: gtk::Box,
     pub chat_scroll: gtk::ScrolledWindow,
+    /// Green when a chat model is configured, faint otherwise.
+    pub status_dot: gtk::Box,
     /// True while the conversation should keep following new output. Cleared
     /// when the reader scrolls away from the bottom, so streaming the agent's
     /// reply never yanks them back down.
@@ -68,11 +70,15 @@ pub struct AgentPanel {
 /// checklist lives in a popover anchored above it, so opening it overlays the
 /// conversation instead of stealing its height.
 pub struct TaskPanel {
-    /// Clickable bar; also the popover anchor.
+    /// Vertical summary docked above the composer: chip on top, progress below.
+    pub root: gtk::Box,
+    /// Clickable chip; also the popover anchor.
     pub menu: gtk::MenuButton,
     panel: gtk::Box,
     popover: gtk::Popover,
     label: gtk::Label,
+    /// Mono `done / total` counter shown on the right of the chip.
+    count: gtk::Label,
     progress: gtk::ProgressBar,
     list: gtk::Box,
     scroll: gtk::ScrolledWindow,
@@ -84,33 +90,49 @@ pub struct TaskPanel {
 
 impl TaskPanel {
     fn new(panel: &gtk::Box) -> Self {
+        // The chip and the progress bar are siblings so the 2px bar reads as
+        // its own element below the chip rather than a stripe inside it.
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.set_visible(false);
+
         let menu = gtk::MenuButton::new();
         menu.add_css_class("lc-task-bar");
         menu.set_always_show_arrow(false);
         menu.set_direction(gtk::ArrowType::Up);
-        menu.set_visible(false);
         menu.set_tooltip_text(Some("Show the task list"));
 
-        let inner = gtk::Box::new(gtk::Orientation::Vertical, 3);
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+        let spark = gtk::Image::from_icon_name("lc-sparkle-symbolic");
+        spark.set_pixel_size(13);
+        spark.add_css_class("lc-task-spark");
+        row.append(&spark);
+
         let label = gtk::Label::new(None);
         label.set_xalign(0.0);
         label.set_hexpand(true);
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        label.add_css_class("lc-tiny");
+        label.add_css_class("lc-task-title");
         row.append(&label);
-        let chevron = gtk::Label::new(Some("\u{25be}"));
-        chevron.add_css_class("lc-tiny");
-        chevron.add_css_class("lc-dim");
+
+        let count = gtk::Label::new(Some("0 / 0"));
+        count.set_xalign(1.0);
+        count.add_css_class("lc-mono");
+        count.add_css_class("lc-task-count");
+        row.append(&count);
+
+        let chevron = gtk::Image::from_icon_name("lc-go-down-symbolic");
+        chevron.set_pixel_size(12);
+        chevron.add_css_class("lc-task-chevron");
         row.append(&chevron);
-        inner.append(&row);
+
+        menu.set_child(Some(&row));
 
         let progress = gtk::ProgressBar::new();
         progress.add_css_class("lc-task-progress");
         progress.set_show_text(false);
         progress.set_fraction(0.0);
-        inner.append(&progress);
-        menu.set_child(Some(&inner));
+        root.append(&menu);
+        root.append(&progress);
 
         let popover = gtk::Popover::new();
         popover.add_css_class("lc-task-popover");
@@ -176,10 +198,12 @@ impl TaskPanel {
         }
 
         Self {
+            root,
             menu,
             panel: panel.clone(),
             popover,
             label,
+            count,
             progress,
             list,
             scroll,
@@ -199,7 +223,7 @@ impl TaskPanel {
 
         if items.is_empty() {
             self.popover.popdown();
-            self.menu.set_visible(false);
+            self.root.set_visible(false);
             return;
         }
 
@@ -213,22 +237,23 @@ impl TaskPanel {
             .iter()
             .find(|item| item.status == TodoStatus::InProgress);
 
-        let summary = if all_done {
-            format!("\u{2713} All tasks complete \u{00b7} {done}/{total}")
+        let title = if all_done {
+            "All tasks complete".to_string()
         } else if let Some(item) = active {
-            format!("\u{25d0} {} \u{00b7} {done}/{total}", item.text)
+            item.text.clone()
         } else {
-            format!("{done}/{total} tasks")
+            "Tasks".to_string()
         };
-        self.label.set_text(&summary);
+        self.label.set_text(&title);
         self.label.set_tooltip_text(active.map(|item| item.text.clone()).as_deref());
+        self.count.set_text(&format!("{done} / {total}"));
         if all_done {
             self.menu.add_css_class("lc-task-bar-complete");
         } else {
             self.menu.remove_css_class("lc-task-bar-complete");
         }
         self.progress.set_fraction(done as f64 / total as f64);
-        self.menu.set_visible(true);
+        self.root.set_visible(true);
 
         for item in items {
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -282,7 +307,7 @@ impl TaskPanel {
         // Completed plans tidy themselves away, but a later update re-shows the
         // bar because the generation check fails the stale timer.
         if all_done {
-            let menu = self.menu.clone();
+            let root = self.root.clone();
             let popover = self.popover.clone();
             let generation_cell = self.generation.clone();
             glib::timeout_add_local_once(Duration::from_secs(5), move || {
@@ -290,7 +315,7 @@ impl TaskPanel {
                     return;
                 }
                 popover.popdown();
-                menu.set_visible(false);
+                root.set_visible(false);
             });
         }
     }
@@ -302,7 +327,7 @@ impl TaskPanel {
         chat_message::clear(&self.list);
         self.focus_row.replace(None);
         self.popover.popdown();
-        self.menu.set_visible(false);
+        self.root.set_visible(false);
     }
 }
 
@@ -339,38 +364,28 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     root.add_css_class("lc-agent");
 
-    // ---- floating top row ----------------------------------------------
-    // A translucent strip over the conversation: sidebar toggle on the left,
-    // Browser + Terminal pill on the right. It floats so the chat itself gets
-    // the full height of the column.
-    let top_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    top_row.add_css_class("lc-agent-top");
-    top_row.set_valign(gtk::Align::Start);
-    top_row.set_halign(gtk::Align::Fill);
-    top_row.set_margin_start(8);
-    top_row.set_margin_end(8);
-    top_row.set_margin_top(6);
-    top_row.set_can_target(false);
+    // ---- header ---------------------------------------------------------
+    // A fixed 32px bar: a status dot, the pane title, then the Browser and
+    // Terminal shortcuts and the sidebar ("panel") toggle on the right.
+    let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    header.add_css_class("lc-agent-header");
 
-    let sidebar_toggle = gtk::Button::from_icon_name("lc-sidebar-show-symbolic");
-    sidebar_toggle.add_css_class("lc-agent-toggle");
-    sidebar_toggle.set_tooltip_text(Some("Toggle sidebar (Ctrl+B)"));
-    {
-        let state = state.clone();
-        sidebar_toggle.connect_clicked(move |_| crate::window::toggle_sidebar(&state));
-    }
-    top_row.append(&sidebar_toggle);
+    let status_dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    status_dot.add_css_class("lc-agent-status");
+    header.append(&status_dot);
+
+    let agent_title = gtk::Label::new(Some("Agent"));
+    agent_title.add_css_class("lc-agent-title");
+    agent_title.set_xalign(0.0);
+    header.append(&agent_title);
 
     let top_spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     top_spacer.set_hexpand(true);
     top_spacer.set_can_target(false);
-    top_row.append(&top_spacer);
+    header.append(&top_spacer);
 
-    let tools = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    tools.add_css_class("lc-agent-tools");
-    let browser = tool_pill(
+    let browser = agent_head_button(
         "lc-applications-internet-symbolic",
-        "Browser",
         "Open http://localhost:3000 in your browser",
     );
     {
@@ -385,10 +400,10 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
             }
         });
     }
-    tools.append(&browser);
-    let terminal_btn = tool_pill(
+    header.append(&browser);
+
+    let terminal_btn = agent_head_button(
         "lc-utilities-terminal-symbolic",
-        "Terminal",
         "Show the terminal (Ctrl+J)",
     );
     {
@@ -400,15 +415,24 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
             }
         });
     }
-    tools.append(&terminal_btn);
-    top_row.append(&tools);
+    header.append(&terminal_btn);
+
+    let sidebar_toggle = agent_head_button(
+        "lc-sidebar-show-symbolic",
+        "Toggle sidebar (Ctrl+B)",
+    );
+    {
+        let state = state.clone();
+        sidebar_toggle.connect_clicked(move |_| crate::window::toggle_sidebar(&state));
+    }
+    header.append(&sidebar_toggle);
 
     // ---- message log ----------------------------------------------------
-    let chat_list = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    chat_list.set_margin_start(10);
-    chat_list.set_margin_end(10);
-    chat_list.set_margin_top(46);
-    chat_list.set_margin_bottom(6);
+    let chat_list = gtk::Box::new(gtk::Orientation::Vertical, 9);
+    chat_list.set_margin_start(12);
+    chat_list.set_margin_end(12);
+    chat_list.set_margin_top(12);
+    chat_list.set_margin_bottom(8);
 
     let chat_scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -517,7 +541,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     // The compact task bar sits directly above the input. The full checklist
     // is a popover, so it never changes the conversation's height.
     let tasks = Rc::new(TaskPanel::new(&root));
-    composer_area.append(&tasks.menu);
+    composer_area.append(&tasks.root);
 
     // Context usage: a hairline meter with a right-aligned token count.
     let context_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -577,7 +601,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     bar.add_css_class("lc-composer-bar");
 
     let attach = gtk::Button::from_icon_name("lc-list-add-symbolic");
-    attach.add_css_class("lc-plus");
+    attach.add_css_class("lc-attach");
     attach.set_tooltip_text(Some("Attach a workspace file (@)"));
     {
         let state = state.clone();
@@ -690,17 +714,16 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     body.append(&activity);
     body.append(&suggestions_box);
     body.append(&composer_area);
+    body.set_vexpand(true);
 
-    let overlay = gtk::Overlay::new();
-    overlay.set_child(Some(&body));
-    overlay.add_overlay(&top_row);
-    overlay.set_vexpand(true);
-    root.append(&overlay);
+    root.append(&header);
+    root.append(&body);
 
     AgentPanel {
         root,
         chat_list,
         chat_scroll,
+        status_dot,
         chat_following,
         activity,
         activity_spinner,
@@ -719,20 +742,11 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     }
 }
 
-/// Small icon + text button used inside the floating Browser/Terminal pill.
-fn tool_pill(icon: &str, label: &str, tooltip: &str) -> gtk::Button {
-    let button = gtk::Button::new();
+/// Compact 24px icon button used across the agent header.
+fn agent_head_button(icon: &str, tooltip: &str) -> gtk::Button {
+    let button = gtk::Button::from_icon_name(icon);
+    button.add_css_class("lc-agent-head");
     button.set_tooltip_text(Some(tooltip));
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 5);
-    row.set_margin_start(9);
-    row.set_margin_end(10);
-    let image = gtk::Image::from_icon_name(icon);
-    image.set_pixel_size(15);
-    row.append(&image);
-    let text = gtk::Label::new(Some(label));
-    text.add_css_class("lc-tiny");
-    row.append(&text);
-    button.set_child(Some(&row));
     button
 }
 
@@ -767,6 +781,12 @@ pub fn refresh_composer(state: &Rc<UiState>) {
         widgets.mode_button.add_css_class("full-auto");
     } else {
         widgets.mode_button.remove_css_class("full-auto");
+    }
+    // The header dot is green once a chat model is configured, faint otherwise.
+    if state.chat_model().is_some() {
+        widgets.status_dot.remove_css_class("offline");
+    } else {
+        widgets.status_dot.add_css_class("offline");
     }
 }
 
@@ -943,6 +963,7 @@ pub fn send_message(state: &Rc<UiState>) {
 
     let bubble = chat_message::user_bubble(text.trim());
     widgets.chat_list.append(&bubble);
+    chat_message::mark_latest(&widgets.chat_list);
     scroll_to_bottom_force(&widgets);
 
     state.push_user_message(text.trim());
@@ -1510,6 +1531,7 @@ pub fn handle_event(state: &Rc<UiState>, event: AgentEvent) {
             widgets
                 .chat_list
                 .append(&chat_message::notice(&message));
+            chat_message::mark_latest(&widgets.chat_list);
             scroll_to_bottom(&widgets);
         }
         AgentEvent::ModelChanged { model } => {
@@ -1604,6 +1626,7 @@ fn ensure_block(
     }
     BlockView::wire_copy_btn(&block);
     widgets.chat_list.append(&block.root);
+    chat_message::mark_latest(&widgets.chat_list);
     state.blocks.borrow_mut().insert(block_id, block.clone());
     state.block_order.borrow_mut().push(block_id);
     Some(block)
@@ -1656,6 +1679,9 @@ fn finish_blocks(state: &Rc<UiState>) {
     }
     drop(blocks);
     rebuild_turn_text(state);
+    if let Some(widgets) = state.widgets() {
+        chat_message::mark_latest(&widgets.chat_list);
+    }
 }
 
 fn render_suggestions(

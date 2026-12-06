@@ -210,6 +210,10 @@ pub const ICONS: &[(&str, &[u8])] = &[
         include_bytes!("../resources/icons/lc-sidebar-show-symbolic.svg"),
     ),
     (
+        "lc-sparkle-symbolic.svg",
+        include_bytes!("../resources/icons/lc-sparkle-symbolic.svg"),
+    ),
+    (
         "lc-starred-symbolic.svg",
         include_bytes!("../resources/icons/lc-starred-symbolic.svg"),
     ),

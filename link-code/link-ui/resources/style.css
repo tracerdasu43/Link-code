@@ -16,6 +16,7 @@
 @define-color lc_line     rgba(255, 236, 220, 0.07);
 @define-color lc_line2    rgba(255, 236, 220, 0.13);
 @define-color lc_text     #eee8e2;
+@define-color lc_chat_latest #cfc7bf; /* newest chat message ink */
 @define-color lc_mute     #9a918a;
 @define-color lc_faint    #69625c;
 @define-color lc_acc      #f2905f;
@@ -244,16 +245,15 @@ label { color: @lc_text; }
 .lc-icon-btn.outline-accent:hover { background-color: @lc_accl; }
 .lc-icon-btn.danger { color: @lc_err; border-color: @lc_err_border; }
 
-/* Round solid accent "+" button. */
-button.lc-plus {
-  min-width: 32px; min-height: 32px; padding: 0;
-  background-color: @lc_accent;
-  color: @lc_dark_text;
-  border: none; border-radius: 999px;
-  transition: background-color 160ms ease;
+/* Square attach button in the composer (24px, hairline border). */
+button.lc-attach {
+  min-width: 24px; min-height: 24px; padding: 0;
+  background-color: transparent;
+  color: @lc_mute;
+  border: 1px solid @lc_line2; border-radius: 7px;
+  transition: background-color 160ms ease, color 160ms ease;
 }
-button.lc-plus:hover { background-color: @lc_accent_fill; }
-button.lc-plus image { color: @lc_dark_text; }
+button.lc-attach:hover { background-color: @lc_raise; color: @lc_text; }
 
 /* --------------------------------------------------------------- rail */
 .lc-rail {
@@ -500,31 +500,34 @@ entry.lc-filter:focus-within, searchentry.lc-filter:focus-within {
 /* -------------------------------------------------------------- chat log */
 .lc-conversation { background-color: @lc_bg; }
 button.lc-jump-latest {
-  background-color: @lc_surface2;
-  border: 1px solid @lc_accent_border;
+  background-color: @lc_raise;
+  border: 1px solid @lc_line2;
   border-radius: 999px;
-  padding: 4px 12px;
-  color: @lc_accent;
-  box-shadow: 0 2px 10px @lc_shadow;
+  padding: 4px 11px;
+  color: @lc_text;
+  box-shadow: 0 6px 18px -6px @lc_shadow;
 }
-button.lc-jump-latest:hover { background-color: @lc_accent_tint; }
-button.lc-jump-latest image { color: @lc_accent; }
+button.lc-jump-latest:hover { background-color: @lc_hov; }
+button.lc-jump-latest image { color: @lc_mute; }
+button.lc-jump-latest label { font-size: 11px; }
 .lc-block-assistant { background-color: transparent; border: none;
   border-radius: 0; padding: 1px 2px 4px 2px; }
 .lc-block-user {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 13px;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line;
+  border-radius: 10px;
   padding: 7px 11px;
 }
-.lc-block-system { padding: 2px 4px; color: @lc_muted2; font-size: 9.5px; }
+.lc-block-system { padding: 2px 4px; color: @lc_faint; font-size: 11px; }
 .lc-block-error {
   background-color: @lc_err_tint;
   border: 1px solid @lc_err_border;
   border-radius: 11px; padding: 8px 10px;
 }
 .lc-block-plan { border: 1px solid @lc_border; border-radius: 12px; padding: 10px; }
-.lc-body { font-size: 11.5px; line-height: 1.5; }
+/* Chat prose is secondary ink; the newest message reads in a brighter shade. */
+.lc-body { font-size: 12px; line-height: 1.5; color: @lc_mute; }
+.lc-latest .lc-body { color: @lc_chat_latest; }
 .lc-body.lc-tiny { font-size: 9.5px; }
 
 /* Header line above an assistant reply. */
@@ -701,147 +704,152 @@ button.lc-edit-chevron:hover { color: @lc_text; background-color: @lc_surface2; 
 .lc-todo-done { color: @lc_muted2; text-decoration: line-through; }
 .lc-todo-active { color: @lc_accent; }
 
-/* -------------------------------------------- agent top floating row */
-.lc-agent-top {
-  padding: 8px 10px;
+/* ------------------------------------------------ agent header (32px) */
+.lc-agent-header {
+  min-height: 32px;
+  padding: 0 8px;
+  background-color: @lc_panel;
+  border-bottom: 1px solid @lc_line;
 }
-.lc-agent-toggle, .lc-agent-tools > button {
-  background-color: @lc_float;
-  border: 1px solid @lc_border_strong;
+.lc-agent-status {
+  min-width: 6px; min-height: 6px;
   border-radius: 999px;
-  min-width: 32px; min-height: 32px;
+  background-color: @lc_ok;
+}
+.lc-agent-status.offline { background-color: @lc_faint; }
+.lc-agent-title { font-size: 12.5px; font-weight: 600; color: @lc_text; }
+button.lc-agent-head {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  min-width: 24px; min-height: 24px;
   padding: 0;
-  color: @lc_text;
+  color: @lc_mute;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.lc-agent-toggle:hover, .lc-agent-tools > button:hover {
-  background-color: @lc_surface2;
-}
-.lc-agent-tools {
-  background-color: @lc_float_soft;
-  border: 1px solid @lc_border_strong;
-  border-radius: 999px;
-  padding: 2px;
-}
-.lc-agent-tools > button {
-  border: none; background: transparent;
-  min-width: 32px; min-height: 32px;
-}
-.lc-agent-tools > button:hover { background-color: @lc_surface2; }
+button.lc-agent-head:hover { background-color: @lc_raise; color: @lc_text; }
 
 /* ----------------------------------------------- composer + context */
 .lc-input-bar {
-  background-color: @lc_bg;
-  border-top: none;
-  padding: 4px 10px 10px 10px;
+  background-color: @lc_panel;
+  border-top: 1px solid @lc_line;
+  padding: 6px 10px 10px 10px;
 }
-.lc-context-row { padding: 0 4px 2px 4px; }
-.lc-context-label { font-size: 9.5px; color: @lc_muted; }
+.lc-context-row { padding: 0 4px 4px 4px; }
+.lc-context-label { font-size: 10px; color: @lc_faint; }
 .lc-context-meter, .lc-meter {
-  min-height: 3px; margin: 0 2px 4px 2px;
+  min-height: 2px; margin: 0 2px 4px 2px;
 }
 .lc-context-meter trough, .lc-meter trough {
-  background-color: @lc_border; border-radius: 999px; min-height: 3px;
+  background-color: @lc_raise; border-radius: 2px; min-height: 2px;
   border: none;
 }
 .lc-context-meter progress, .lc-meter progress {
-  background-color: @lc_accent; border-radius: 999px; min-height: 3px;
+  background-color: @lc_accent; border-radius: 2px; min-height: 2px;
 }
 .lc-meter.lc-meter-warn progress { background-color: @lc_amber; }
 .lc-meter.lc-meter-full progress { background-color: @lc_err; }
 
 .lc-composer {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 24px;
-  padding: 8px 8px 6px 8px;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 11px;
+  padding: 9px 10px;
   transition: border-color 160ms ease;
 }
-.lc-composer:focus-within { border-color: @lc_border_strong; }
+.lc-composer:focus-within { border-color: @lc_accl; }
 textview.lc-input, textview.lc-input text {
   background-color: transparent;
   color: @lc_text;
   font-size: 12px;
 }
 textview.lc-input { padding: 0; }
-.lc-composer-placeholder { color: @lc_muted; font-size: 12px; }
-.lc-composer-bar { padding: 2px 0 0 0; }
+.lc-composer-placeholder { color: @lc_faint; font-size: 12px; }
+.lc-composer-bar { padding: 6px 0 0 0; }
 
 button.lc-model-chip {
-  background-color: @lc_surface2;
-  border: 1px solid @lc_border;
+  background-color: @lc_raise;
+  border: 1px solid transparent;
   border-radius: 999px;
-  min-height: 28px;
+  min-height: 24px;
   padding: 0 10px;
   color: @lc_text;
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 500;
 }
-button.lc-model-chip:hover { border-color: @lc_border_strong; }
+button.lc-model-chip:hover { border-color: @lc_line2; }
 button.lc-mode-pill {
-  background-color: @lc_surface2;
-  border: 1px solid @lc_border;
+  background-color: @lc_soft;
+  border: 1px solid @lc_accl;
   border-radius: 999px;
-  min-height: 28px;
-  padding: 0 12px;
-  color: @lc_muted;
-  font-size: 10px;
+  min-height: 24px;
+  padding: 0 11px;
+  color: @lc_acc;
+  font-size: 11px;
+  font-weight: 500;
 }
-button.lc-mode-pill:hover { color: @lc_text; border-color: @lc_border_strong; }
-button.lc-mode-pill.full-auto {
-  color: @lc_accent; border-color: @lc_accent_border;
-  background-color: @lc_accent_tint;
-}
+button.lc-mode-pill:hover { background-color: @lc_accl; color: @lc_text; }
 
 button.lc-send {
-  min-width: 32px; min-height: 32px; padding: 0;
-  background-color: @lc_surface2;
-  color: @lc_muted2;
-  border: 1px solid @lc_border;
-  border-radius: 999px;
-  transition: background-color 160ms ease, color 160ms ease;
+  min-width: 26px; min-height: 26px; padding: 0;
+  background-color: @lc_acc;
+  color: @lc_ondark;
+  border: none;
+  border-radius: 8px;
+  transition: background-color 160ms ease;
 }
-button.lc-send:hover { color: @lc_muted; }
-button.lc-send.lc-send-active {
-  background-color: @lc_accent_fill;
-  color: @lc_dark_text;
-  border-color: transparent;
-}
-button.lc-send.lc-send-active image { color: @lc_dark_text; }
+button.lc-send image { color: @lc_ondark; }
+button.lc-send:hover { background-color: @lc_acc2; }
+button.lc-send.lc-send-active { background-color: @lc_acc2; }
 button.lc-stop {
-  min-width: 32px; min-height: 32px; padding: 0;
-  background-color: @lc_accent;
-  color: @lc_dark_text;
-  border: none; border-radius: 12px;
+  min-width: 26px; min-height: 26px; padding: 0;
+  background-color: @lc_surf;
+  color: @lc_err;
+  border: 1px solid @lc_err_border;
+  border-radius: 8px;
 }
-button.lc-stop:hover { background-color: @lc_accent_fill; }
+button.lc-stop:hover { background-color: @lc_err_tint; }
 
-/* ------------------------------------------------ task bar + popover */
+/* ------------------------------------------------ task chip + popover */
 menubutton.lc-task-bar > button {
-  background-color: @lc_surface;
+  background-color: @lc_surf;
   background-image: none;
-  border: 1px solid @lc_border;
-  border-radius: 12px;
-  padding: 5px 10px;
+  border: 1px solid @lc_line;
+  border-radius: 9px;
+  padding: 5px 9px;
   min-height: 0;
-  margin: 0 2px 2px 2px;
+  margin: 0;
 }
-menubutton.lc-task-bar > button:hover { background-color: @lc_surface2; }
-menubutton.lc-task-bar label { color: @lc_text; }
-menubutton.lc-task-bar-complete label { color: @lc_ok; }
-.lc-task-progress { margin: 0; min-height: 3px; }
-.lc-task-progress trough { background-color: @lc_border; border-radius: 999px; min-height: 3px; }
-.lc-task-progress progress { background-color: @lc_accent; border-radius: 999px; min-height: 3px; }
-menubutton.lc-task-bar-complete .lc-task-progress progress { background-color: @lc_ok; }
+menubutton.lc-task-bar > button:hover { background-color: @lc_raise; }
+.lc-task-spark { color: @lc_acc; }
+.lc-task-title { font-size: 11px; font-weight: 500; color: @lc_text; }
+.lc-task-bar-complete .lc-task-title { color: @lc_ok; }
+.lc-task-count { font-size: 10px; color: @lc_faint; }
+.lc-task-chevron { color: @lc_faint; }
+.lc-task-progress { margin: 3px 1px 0 1px; min-height: 2px; }
+.lc-task-progress trough {
+  background-color: @lc_raise; border-radius: 2px;
+  min-height: 2px; border: none;
+}
+.lc-task-progress progress {
+  background-image: linear-gradient(to right, @lc_acc, @lc_acc2);
+  background-color: @lc_acc;
+  border-radius: 2px; min-height: 2px;
+}
+.lc-task-bar-complete .lc-task-progress progress {
+  background-image: none; background-color: @lc_ok;
+}
 popover.lc-task-popover > contents {
-  background-color: @lc_sidebar;
-  border: 1px solid @lc_border_strong;
-  border-radius: 16px;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 12px;
   padding: 0;
   color: @lc_text;
 }
 .lc-task-row { padding: 3px 0; }
 .lc-task-icon { font-size: 10px; }
-.lc-task-icon-pending { color: @lc_muted; }
-.lc-task-icon-active { color: @lc_accent; }
+.lc-task-icon-pending { color: @lc_mute; }
+.lc-task-icon-active { color: @lc_acc; }
 .lc-task-icon-done { color: @lc_ok; }
 
 /* ------------------------------------------------------------- controls */

@@ -434,3 +434,19 @@ pub fn clear(container: &gtk::Box) {
         container.remove(&child);
     }
 }
+
+/// Emphasise the newest message in a conversation: every direct child loses
+/// the `.lc-latest` class and the last one regains it, so the freshest turn
+/// reads in a brighter ink than the history above it.
+pub fn mark_latest(container: &gtk::Box) {
+    let mut child = container.first_child();
+    let mut last: Option<gtk::Widget> = None;
+    while let Some(widget) = child {
+        widget.remove_css_class("lc-latest");
+        last = Some(widget.clone());
+        child = widget.next_sibling();
+    }
+    if let Some(widget) = last {
+        widget.add_css_class("lc-latest");
+    }
+}

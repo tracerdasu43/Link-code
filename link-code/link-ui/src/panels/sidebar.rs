@@ -1027,6 +1027,7 @@ fn show_session_inner(state: &Rc<UiState>, session: Session, notify: bool) {
             link_core::session::StoredRole::System => {}
         }
     }
+    crate::widgets::chat_message::mark_latest(&widgets.chat_list);
 
     let title = session.title.clone();
     let cost = session.total_cost();

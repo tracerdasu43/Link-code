@@ -147,6 +147,8 @@ pub struct Widgets {
 
     pub chat_list: gtk::Box,
     pub chat_scroll: gtk::ScrolledWindow,
+    /// Small dot in the agent header: green when a chat model is configured.
+    pub status_dot: gtk::Box,
     /// True while the conversation should follow new agent output. Cleared
     /// when the reader scrolls up, restored when they reach the bottom again.
     pub chat_following: Rc<Cell<bool>>,
