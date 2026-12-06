@@ -1061,22 +1061,29 @@ button.lc-tab-close:hover { background-color: @lc_hov; color: @lc_text; }
 }
 
 /* ------------------------------------------------------------- dialogs */
-.lc-dialog { background-color: @lc_sidebar; color: @lc_text; }
+/* One chrome for every modal: surf surface, 14px radius, 42px header with a
+   centred title and 28px icon buttons, a scrolling body and an optional
+   pinned footer. */
+.lc-dialog { background-color: @lc_surf; color: @lc_text; }
 window.lc-dialog, .lc-dialog > contents {
-  background-color: @lc_sidebar;
-  border: 1px solid @lc_border_strong;
-  border-radius: 20px;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 14px;
 }
-.lc-dialog headerbar {
-  background-color: @lc_sidebar;
-  border-bottom: 1px solid @lc_border;
+.lc-dialog headerbar,
+.lc-dialog-header {
+  background-color: @lc_surf;
+  background-image: none;
+  border-bottom: 1px solid @lc_line;
   min-height: 42px;
   padding: 0 8px;
   box-shadow: none;
 }
-.lc-dialog headerbar .title {
-  color: @lc_text; font-weight: 600; font-size: 12px;
-}
+.lc-dialog-title { font-size: 13px; font-weight: 600; color: @lc_text; }
+.lc-dialog headerbar button,
+.lc-dialog-header button { border-radius: 7px; }
+.lc-dialog headerbar .lc-icon-btn,
+.lc-dialog-header .lc-icon-btn { min-width: 28px; min-height: 28px; }
 .lc-dialog headerbar windowcontrols button {
   background: transparent;
   border: none;
@@ -1090,7 +1097,8 @@ window.lc-dialog, .lc-dialog > contents {
   color: @lc_text;
 }
 /* Outlined accent circles in the providers header (help and add). */
-.lc-dialog headerbar button.lc-outline-circle {
+.lc-dialog headerbar button.lc-outline-circle,
+.lc-dialog-header button.lc-outline-circle {
   min-width: 30px;
   min-height: 30px;
   padding: 0;
@@ -1100,13 +1108,121 @@ window.lc-dialog, .lc-dialog > contents {
   border-radius: 999px;
   color: @lc_accent;
 }
-.lc-dialog headerbar button.lc-outline-circle:hover {
+.lc-dialog headerbar button.lc-outline-circle:hover,
+.lc-dialog-header button.lc-outline-circle:hover {
   background-image: none;
   background-color: @lc_accent_tint;
 }
-.lc-dialog headerbar button.lc-outline-circle image { color: @lc_accent; }
-.lc-dialog .dialog-body { padding: 12px; }
-.lc-dialog-scroll { background-color: @lc_sidebar; }
+.lc-dialog headerbar button.lc-outline-circle image,
+.lc-dialog-header button.lc-outline-circle image { color: @lc_accent; }
+.lc-dialog-root { background-color: @lc_surf; }
+.lc-dialog-body { padding: 14px 18px; }
+.lc-dialog-footer {
+  padding: 10px 14px;
+  border-top: 1px solid @lc_line;
+  background-color: @lc_surf;
+}
+.lc-dialog-scroll { background-color: @lc_surf; }
+.lc-icon-24 { min-width: 24px; min-height: 24px; }
+.lc-eye { min-width: 30px; min-height: 30px; }
+
+/* Section nav strip directly under the header. */
+.lc-dialog-nav {
+  background-color: rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid @lc_line;
+  padding: 6px 8px;
+}
+.lc-dialog-tab {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 5px;
+  min-height: 0;
+  color: @lc_mute;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.lc-dialog-tab label { color: inherit; font-size: 11.5px; font-weight: 500; }
+.lc-dialog-tab image { color: inherit; }
+.lc-dialog-tab:hover { background-color: @lc_raise; color: @lc_text; }
+.lc-dialog-tab:checked { background-color: @lc_soft; color: @lc_acc; }
+.lc-settings-searchrow { padding: 8px 12px 0 12px; }
+
+/* Card groups and rows. */
+.lc-group-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: @lc_faint; margin-left: 2px;
+}
+.lc-card {
+  background-color: @lc_panel;
+  border: 1px solid @lc_line;
+  border-radius: 10px;
+}
+.lc-row { min-height: 44px; padding: 7px 12px; }
+.lc-row.lc-auth-row { min-height: 0; padding: 6px 12px; }
+.lc-row-divided { border-top: 1px solid @lc_line; }
+.lc-row-title { font-size: 12.5px; font-weight: 500; color: @lc_text; }
+.lc-row-sub { font-size: 11px; color: @lc_faint; }
+.lc-row-value { font-size: 12px; color: @lc_text; }
+.lc-heading { font-size: 14px; font-weight: 600; color: @lc_text; }
+.lc-lede { font-size: 12.5px; color: @lc_mute; }
+.lc-mini-label { font-size: 11px; color: @lc_faint; }
+.lc-field-pair { min-height: 0; padding: 7px 12px; }
+
+/* Shared form controls. */
+.lc-switch { min-width: 34px; }
+.lc-stepper {
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 8px;
+}
+.lc-step-btn {
+  min-width: 26px; min-height: 26px; padding: 0;
+  background: transparent; border: none; border-radius: 6px;
+  color: @lc_mute; font-size: 14px;
+}
+.lc-step-btn:hover { background-color: @lc_raise; color: @lc_text; }
+.lc-stepper-value { min-width: 40px; font-size: 11.5px; color: @lc_text; }
+.lc-seg {
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 9px;
+  padding: 2px;
+}
+.lc-seg-btn {
+  min-height: 0; padding: 4px 8px;
+  background: transparent; border: none; border-radius: 7px;
+  color: @lc_mute;
+}
+.lc-seg-btn label { color: inherit; font-size: 11px; font-weight: 500; }
+.lc-seg-btn:hover { color: @lc_text; }
+.lc-seg-btn:checked {
+  background-color: @lc_raise; color: @lc_acc;
+  box-shadow: inset 0 0 0 1px @lc_accl;
+}
+entry.lc-field, dropdown.lc-field {
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 7px;
+  padding: 4px 9px;
+  min-height: 0;
+  color: @lc_text;
+}
+entry.lc-field:focus-within, entry.lc-field:focus {
+  border-color: @lc_acc;
+  box-shadow: 0 0 0 3px @lc_soft;
+}
+entry.lc-field.lc-mono, entry.lc-field.lc-mono text {
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  font-size: 11.5px;
+}
+.lc-note {
+  background-color: @lc_soft;
+  border: 1px solid @lc_accl;
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+.lc-note-icon { color: @lc_acc; }
+.lc-note-text { font-size: 11px; color: @lc_mute; }
 
 /* Markdown code blocks inside chat. */
 .lc-code-block {
