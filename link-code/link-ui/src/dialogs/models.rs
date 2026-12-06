@@ -19,6 +19,7 @@ use link_models::registry::{
 };
 use link_models::sanitize_api_key;
 
+use crate::dialogs::chrome;
 use crate::state::{runtime, save_registry, UiState};
 
 // ---------------------------------------------------------------------------
@@ -26,39 +27,51 @@ use crate::state::{runtime, save_registry, UiState};
 // ---------------------------------------------------------------------------
 
 pub fn present(state: &Rc<UiState>) {
-    let window = gtk::Window::builder()
-        .title("AI Providers")
-        .modal(true)
-        .resizable(true)
-        .default_width(620)
-        .default_height(540)
-        .build();
-    window.add_css_class("lc-dialog");
-    window.add_css_class("lc-providers");
-    if let Some(parent) = state.widgets().map(|widgets| widgets.window.clone()) {
-        window.set_transient_for(Some(&parent));
-    }
-    add_escape(&window);
+    let dialog = chrome::Dialog::new(state, "AI providers");
+    dialog.window.set_default_size(540, 468);
+    dialog.window.add_css_class("lc-providers");
 
-    // ---- header ---------------------------------------------------------
-    let header = gtk::HeaderBar::new();
-    let back = gtk::Button::from_icon_name("lc-go-previous-symbolic");
-    back.add_css_class("lc-icon-btn");
-    back.add_css_class("flat");
-    back.set_tooltip_text(Some("Back"));
+    let back = chrome::header_button("lc-go-previous-symbolic", "Back");
     {
-        let window = window.clone();
+        let window = dialog.window.clone();
         back.connect_clicked(move |_| window.close());
     }
-    header.pack_start(&back);
+    dialog.add_start(&back);
 
-    let title = gtk::Label::new(Some("AI Providers"));
-    title.add_css_class("lc-providers-title");
-    header.set_title_widget(Some(&title));
+    let add = chrome::header_button("lc-list-add-symbolic", "Add provider");
+    dialog.add_end(&add);
 
-    let help = gtk::Button::from_icon_name("lc-help-about-symbolic");
-    help.add_css_class("lc-outline-circle");
-    help.set_tooltip_text(Some("About providers"));
+    let body = chrome::body_box();
+    body.set_spacing(10);
+    dialog.root.append(&chrome::wrap_scroll(&body));
+
+    // ---- hero card ------------------------------------------------------
+    let hero = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    hero.add_css_class("lc-hero");
+    let hero_tile = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    hero_tile.add_css_class("lc-hero-tile");
+    hero_tile.set_valign(gtk::Align::Center);
+    let hero_icon = gtk::Image::from_icon_name("lc-sparkle-symbolic");
+    hero_icon.set_pixel_size(15);
+    hero_tile.append(&hero_icon);
+    hero.append(&hero_tile);
+    let hero_text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    hero_text.set_hexpand(true);
+    hero_text.set_valign(gtk::Align::Center);
+    let hero_title = gtk::Label::new(Some("Connect your models"));
+    hero_title.add_css_class("lc-hero-title");
+    hero_title.set_xalign(0.0);
+    hero_text.append(&hero_title);
+    let hero_sub = gtk::Label::new(Some(
+        "Bring your own key or point at a local server. Keys stay in the OS keyring.",
+    ));
+    hero_sub.add_css_class("lc-hero-sub");
+    hero_sub.set_xalign(0.0);
+    hero_sub.set_wrap(true);
+    hero_text.append(&hero_sub);
+    hero.append(&hero_text);
+    let help = chrome::header_button("lc-help-about-symbolic", "About providers");
+    help.add_css_class("lc-hero-help");
     {
         let popover = gtk::Popover::new();
         popover.add_css_class("lc-popover");
@@ -70,82 +83,30 @@ pub fn present(state: &Rc<UiState>) {
         ));
         body.set_wrap(true);
         body.set_max_width_chars(34);
-        body.add_css_class("lc-tiny");
+        body.add_css_class("lc-note-text");
         body.set_margin_top(6);
         body.set_margin_bottom(6);
         body.set_margin_start(6);
         body.set_margin_end(6);
         popover.set_child(Some(&body));
-        let help_for_click = help.clone();
         help.connect_clicked(move |_| popover.popup());
-        let _ = &help_for_click;
     }
-    header.pack_end(&help);
+    hero.append(&help);
+    body.append(&hero);
 
-    let add = gtk::Button::from_icon_name("lc-list-add-symbolic");
-    add.add_css_class("lc-outline-circle");
-    add.set_tooltip_text(Some("Add provider"));
-    header.pack_end(&add);
+    // ---- provider list --------------------------------------------------
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    list.add_css_class("lc-provider-list");
+    list.set_vexpand(true);
+    body.append(&list);
 
-    window.set_titlebar(Some(&header));
-
-    // ---- body -----------------------------------------------------------
-    let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.add_css_class("lc-root");
-
-    let banner = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    banner.add_css_class("lc-banner");
-    banner.set_margin_start(16);
-    banner.set_margin_end(16);
-    banner.set_margin_top(14);
-    banner.set_margin_bottom(6);
-    let robot = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    robot.add_css_class("lc-provider-tile");
-    robot.add_css_class("lc-tile-lg");
-    robot.add_css_class("local");
-    let robot_icon = gtk::Image::from_icon_name("lc-applications-science-symbolic");
-    robot_icon.set_pixel_size(20);
-    robot.append(&robot_icon);
-    banner.append(&robot);
-    let banner_text = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    banner_text.set_hexpand(true);
-    let banner_label = gtk::Label::new(Some("Connect your models"));
-    banner_label.add_css_class("lc-banner-label");
-    banner_label.set_xalign(0.0);
-    banner_text.append(&banner_label);
-    let banner_sub = gtk::Label::new(Some(
-        "Bring your own key or point at a local server. Keys stay in the OS keyring.",
-    ));
-    banner_sub.add_css_class("lc-banner-text");
-    banner_sub.set_xalign(0.0);
-    banner_sub.set_wrap(true);
-    banner_text.append(&banner_sub);
-    banner.append(&banner_text);
-    root.append(&banner);
-
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    list.set_margin_start(16);
-    list.set_margin_end(16);
-    list.set_margin_top(10);
-    list.set_margin_bottom(16);
-    let scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vscrollbar_policy(gtk::PolicyType::Automatic)
-        .vexpand(true)
-        .child(&list)
-        .build();
-    scroll.add_css_class("lc-dialog-scroll");
-    root.append(&scroll);
-
-    window.set_child(Some(&root));
-    window.present();
+    dialog.present();
 
     // ---- list refresh ---------------------------------------------------
     let refresh_slot: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
     let refresh: Rc<dyn Fn()> = {
         let slot = refresh_slot.clone();
         let state = state.clone();
-        let window = window.clone();
         let list = list.clone();
         Rc::new(move || {
             let Some(refresh) = slot.borrow().clone() else {
@@ -156,47 +117,13 @@ pub fn present(state: &Rc<UiState>) {
             }
             let models = state.registry.borrow().models.clone();
             if models.is_empty() {
-                let empty = gtk::Box::new(gtk::Orientation::Vertical, 8);
-                empty.set_valign(gtk::Align::Center);
-                empty.set_halign(gtk::Align::Center);
-                empty.set_margin_top(60);
-                let tile = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                tile.add_css_class("lc-provider-tile");
-                tile.add_css_class("lc-tile-lg");
-                tile.set_halign(gtk::Align::Center);
-                let icon = gtk::Image::from_icon_name("lc-applications-science-symbolic");
-                icon.set_pixel_size(20);
-                tile.append(&icon);
-                empty.append(&tile);
-                let heading = gtk::Label::new(Some("No providers yet"));
-                heading.add_css_class("lc-providers-title");
-                empty.append(&heading);
-                let sub = gtk::Label::new(Some("Add an endpoint to start chatting."));
-                sub.add_css_class("lc-muted");
-                empty.append(&sub);
-                let add_empty = gtk::Button::with_label("Add provider");
-                add_empty.add_css_class("lc-accent-outline");
-                let state_for_empty = state.clone();
-                let refresh_for_empty = refresh.clone();
-                add_empty.connect_clicked(move |_| {
-                    present_form(
-                        &state_for_empty,
-                        None,
-                        Rc::new({
-                            let refresh = refresh_for_empty.clone();
-                            move || refresh()
-                        }),
-                    );
-                });
-                empty.append(&add_empty);
-                list.append(&empty);
+                list.append(&empty_state(&state, refresh.clone()));
                 return;
             }
             let active = state.chat_model().map(|model| model.id);
             for model in models.iter() {
                 let selected = active.as_deref() == Some(model.id.as_str());
-                let card = provider_card(&state, &window, model, selected, refresh.clone());
-                list.append(&card);
+                list.append(&provider_card(&state, model, selected, refresh.clone()));
             }
         })
     };
@@ -213,53 +140,95 @@ pub fn present(state: &Rc<UiState>) {
     }
 }
 
+/// The "no providers yet" placeholder: soft icon tile, title, hint, action.
+fn empty_state(state: &Rc<UiState>, refresh: Rc<dyn Fn()>) -> gtk::Box {
+    let empty = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    empty.add_css_class("lc-empty");
+    empty.set_valign(gtk::Align::Center);
+    empty.set_halign(gtk::Align::Center);
+    empty.set_vexpand(true);
+
+    let tile = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    tile.add_css_class("lc-empty-tile");
+    tile.set_halign(gtk::Align::Center);
+    let icon = gtk::Image::from_icon_name("lc-applications-science-symbolic");
+    icon.set_pixel_size(20);
+    tile.append(&icon);
+    empty.append(&tile);
+
+    let heading = gtk::Label::new(Some("No providers yet"));
+    heading.add_css_class("lc-empty-title");
+    empty.append(&heading);
+    let sub = gtk::Label::new(Some("Add an endpoint to start chatting."));
+    sub.add_css_class("lc-empty-hint");
+    empty.append(&sub);
+
+    let add = gtk::Button::with_label("Add provider");
+    add.add_css_class("lc-primary");
+    add.set_halign(gtk::Align::Center);
+    {
+        let state = state.clone();
+        let refresh = refresh.clone();
+        add.connect_clicked(move |_| {
+            let refresh = refresh.clone();
+            present_form(&state, None, Rc::new(move || refresh()));
+        });
+    }
+    empty.append(&add);
+    empty
+}
+
 // ---------------------------------------------------------------------------
 // Provider card
 // ---------------------------------------------------------------------------
 
 fn provider_card(
     state: &Rc<UiState>,
-    window: &gtk::Window,
     model: &ModelConfig,
-    selected: bool,
+    is_default: bool,
     refresh: Rc<dyn Fn()>,
 ) -> gtk::Box {
-    let card = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let card = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     card.add_css_class("lc-provider-card");
-    if selected {
-        card.add_css_class("lc-provider-card-selected");
+    if is_default {
+        card.add_css_class("lc-provider-card-default");
     }
     card.set_cursor_from_name(Some("pointer"));
-    card.set_tooltip_text(Some("Set as the chat model"));
+    card.set_tooltip_text(Some("Set as the default model"));
 
+    // Avatar tile with a reachability dot overlaid at its bottom-right.
+    let online = provider_online(model);
+    let avatar = gtk::Overlay::new();
+    avatar.set_valign(gtk::Align::Center);
     let tile = gtk::Box::new(gtk::Orientation::Vertical, 0);
     tile.add_css_class("lc-provider-tile");
-    tile.add_css_class("lc-tile");
-    tile.add_css_class(provider_class(model.provider));
-    tile.set_valign(gtk::Align::Center);
     let glyph = gtk::Label::new(Some(provider_glyph(model.provider)));
-    glyph.add_css_class("lc-mono");
+    glyph.add_css_class("lc-provider-initial");
     glyph.set_halign(gtk::Align::Center);
     glyph.set_valign(gtk::Align::Center);
     tile.append(&glyph);
-    card.append(&tile);
+    avatar.set_child(Some(&tile));
+    let dot = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    dot.add_css_class("lc-status-dot");
+    dot.add_css_class(if online { "online" } else { "offline" });
+    dot.set_halign(gtk::Align::End);
+    dot.set_valign(gtk::Align::End);
+    dot.set_tooltip_text(Some(if online {
+        "Ready to use"
+    } else {
+        "Add an API key to use this provider"
+    }));
+    avatar.add_overlay(&dot);
+    card.append(&avatar);
 
-    let text = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
     text.set_hexpand(true);
     text.set_valign(gtk::Align::Center);
-    let name_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let name = gtk::Label::new(Some(&model.display_name));
     name.add_css_class("lc-provider-name");
     name.set_xalign(0.0);
     name.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    name_row.append(&name);
-    if selected {
-        let chat = gtk::Label::new(Some("chat"));
-        chat.add_css_class("lc-badge");
-        chat.add_css_class("lc-badge-accent");
-        name_row.append(&chat);
-    }
-    text.append(&name_row);
+    text.append(&name);
 
     let endpoint = gtk::Label::new(Some(&format!(
         "{} · {}",
@@ -272,33 +241,49 @@ fn provider_card(
     text.append(&endpoint);
     card.append(&text);
 
-    let (badge_text, badge_class) = if model.provider == ProviderKind::Ollama {
-        ("Local", "local")
+    let (pill_text, pill_class) = if model.provider == ProviderKind::Ollama {
+        ("Local", "lc-pill-local")
     } else if model.has_api_key {
-        ("Own key", "own-key")
+        ("Own key", "lc-pill-own")
     } else {
-        ("Hosted", "hosted")
+        ("Hosted", "lc-pill-hosted")
     };
-    let badge = gtk::Label::new(Some(badge_text));
-    badge.add_css_class("lc-status-badge");
-    badge.add_css_class(badge_class);
-    badge.set_valign(gtk::Align::Center);
-    card.append(&badge);
+    let pill = gtk::Label::new(Some(pill_text));
+    pill.add_css_class("lc-pill");
+    pill.add_css_class(pill_class);
+    pill.set_valign(gtk::Align::Center);
+    card.append(&pill);
 
-    // Sparkle / chart: test the endpoint without leaving the screen.
-    let test = gtk::Button::from_icon_name("lc-starred-symbolic");
-    test.add_css_class("lc-icon-btn");
-    test.add_css_class("flat");
-    test.set_tooltip_text(Some("Test this endpoint"));
-    test.set_valign(gtk::Align::Center);
+    // Star: make this the default (chat) model. Filled orange while it is.
+    let star = gtk::Button::from_icon_name("lc-starred-symbolic");
+    star.add_css_class("lc-icon-btn");
+    star.add_css_class("flat");
+    star.add_css_class("lc-star");
+    if is_default {
+        star.add_css_class("on");
+    }
+    star.set_valign(gtk::Align::Center);
+    star.set_tooltip_text(Some(if is_default {
+        "Default model"
+    } else {
+        "Set as default"
+    }));
     {
         let state = state.clone();
         let model = model.clone();
-        test.connect_clicked(move |_| test_endpoint(&state, &model));
+        let refresh = refresh.clone();
+        star.connect_clicked(move |_| {
+            if state.chat_model().map(|active| active.id) == Some(model.id.clone()) {
+                return;
+            }
+            state.set_chat_model(&model.id);
+            state.toast(&format!("Default model: {}", model.display_name));
+            refresh();
+        });
     }
-    card.append(&test);
+    card.append(&star);
 
-    // Overflow: edit or delete the card.
+    // Overflow: edit, test or delete the card.
     let menu = gtk::MenuButton::new();
     menu.set_icon_name("lc-view-more-symbolic");
     menu.add_css_class("lc-icon-btn");
@@ -309,7 +294,7 @@ fn provider_card(
     popover.add_css_class("lc-popover");
     let actions = gtk::Box::new(gtk::Orientation::Vertical, 2);
     let edit = gtk::Button::with_label("Edit provider");
-    edit.add_css_class("flat");
+    edit.add_css_class("lc-menu-item");
     edit.set_halign(gtk::Align::Fill);
     {
         let state = state.clone();
@@ -322,8 +307,23 @@ fn provider_card(
         });
     }
     actions.append(&edit);
+
+    let test = gtk::Button::with_label("Test connection");
+    test.add_css_class("lc-menu-item");
+    test.set_halign(gtk::Align::Fill);
+    {
+        let state = state.clone();
+        let model = model.clone();
+        let popover = popover.clone();
+        test.connect_clicked(move |_| {
+            popover.popdown();
+            test_endpoint(&state, &model);
+        });
+    }
+    actions.append(&test);
+
     let delete = gtk::Button::with_label("Delete provider");
-    delete.add_css_class("flat");
+    delete.add_css_class("lc-menu-item");
     delete.add_css_class("lc-danger");
     delete.set_halign(gtk::Align::Fill);
     {
@@ -362,28 +362,37 @@ fn provider_card(
     menu.set_popover(Some(&popover));
     card.append(&menu);
 
-    // Selecting the card makes it the chat model. Attach the gesture to the
-    // tile and the text block only, so the test/menu buttons keep their own
-    // clicks. A card-wide gesture would fire when those buttons are pressed.
+    // Clicking the avatar or the text also makes the model the default. The
+    // gesture is attached to those two blocks only, so the star and the menu
+    // keep their own clicks.
     let select: Rc<dyn Fn()> = {
         let state = state.clone();
         let refresh = refresh.clone();
         let model = model.clone();
         Rc::new(move || {
+            if state.chat_model().map(|active| active.id) == Some(model.id.clone()) {
+                return;
+            }
             state.set_chat_model(&model.id);
-            state.toast(&format!("Chat model: {}", state.chat_model_label()));
+            state.toast(&format!("Default model: {}", model.display_name));
             refresh();
         })
     };
-    for target in [tile.clone().upcast::<gtk::Widget>(), text.clone().upcast::<gtk::Widget>()] {
+    for target in [
+        tile.clone().upcast::<gtk::Widget>(),
+        text.clone().upcast::<gtk::Widget>(),
+    ] {
         let gesture = gtk::GestureClick::new();
         let select = select.clone();
         gesture.connect_released(move |_, _, _, _| select());
         target.add_controller(gesture);
     }
 
-    let _ = window;
     card
+}
+
+fn provider_online(model: &ModelConfig) -> bool {
+    model.provider == ProviderKind::Ollama || model.has_api_key
 }
 
 fn test_endpoint(state: &Rc<UiState>, model: &ModelConfig) {
@@ -420,21 +429,6 @@ fn provider_class(provider: ProviderKind) -> &'static str {
         ProviderKind::Ollama => "ollama",
         ProviderKind::OpenAiCompatible => "openai",
     }
-}
-
-fn add_escape(window: &gtk::Window) {
-    let dialog = window.clone();
-    let key = gtk::EventControllerKey::new();
-    key.set_propagation_phase(gtk::PropagationPhase::Capture);
-    key.connect_key_pressed(move |_, keyval, _, _| {
-        if keyval == gtk::gdk::Key::Escape {
-            dialog.close();
-            glib::Propagation::Stop
-        } else {
-            glib::Propagation::Proceed
-        }
-    });
-    window.add_controller(key);
 }
 
 // ---------------------------------------------------------------------------
@@ -544,7 +538,7 @@ impl Form {
 
         // ---- name ------------------------------------------------------
         let name_card = form_card("NAME", &root);
-        let display = entry("e.g. Claude Sonnet");
+        let display = entry("e.g. Claude Sonnet", false);
         name_card.append(&display);
         let name_hint = gtk::Label::new(Some("Shown in the model selector and chat header."));
         name_hint.add_css_class("lc-form-hint");
@@ -553,7 +547,7 @@ impl Form {
 
         // ---- base URL --------------------------------------------------
         let url_card = form_card("BASE URL", &root);
-        let base_url = entry("https://api.example.com/v1");
+        let base_url = entry("https://api.example.com/v1", true);
         url_card.append(&base_url);
         let url_hint = gtk::Label::new(Some(
             "Paste an endpoint, or leave the provider default. Local servers need no key.",
@@ -604,7 +598,7 @@ impl Form {
         // ---- model -----------------------------------------------------
         let model_card = form_card("MODEL", &root);
         let model_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let model_id = entry("model-id");
+        let model_id = entry("model-id", true);
         model_id.set_hexpand(true);
         model_row.append(&model_id);
         let load_models = gtk::Button::new();
@@ -827,7 +821,7 @@ impl Form {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         row.add_css_class("lc-key-row");
 
-        let entry = entry("sk-...");
+        let entry = entry("sk-...", true);
         entry.set_visibility(false);
         entry.set_input_purpose(gtk::InputPurpose::Password);
         entry.set_hexpand(true);
@@ -976,34 +970,19 @@ impl Form {
 
 fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<dyn Fn()>) {
     let is_edit = editing.is_some();
-    let window = gtk::Window::builder()
-        .title(if is_edit { "Edit provider" } else { "Add provider" })
-        .modal(true)
-        .resizable(true)
-        .default_width(520)
-        .default_height(600)
-        .build();
-    window.add_css_class("lc-dialog");
-    window.add_css_class("lc-providers");
-    if let Some(parent) = state.widgets().map(|widgets| widgets.window.clone()) {
-        window.set_transient_for(Some(&parent));
-    }
-    add_escape(&window);
+    let dialog = chrome::Dialog::new(
+        state,
+        if is_edit { "Edit provider" } else { "Add provider" },
+    );
+    dialog.window.set_default_size(540, 600);
+    let window = dialog.window.clone();
 
-    let header = gtk::HeaderBar::new();
-    let back = gtk::Button::from_icon_name("lc-go-previous-symbolic");
-    back.add_css_class("lc-icon-btn");
-    back.add_css_class("flat");
-    back.set_tooltip_text(Some("Back"));
+    let back = chrome::header_button("lc-go-previous-symbolic", "Back");
     {
         let window = window.clone();
         back.connect_clicked(move |_| window.close());
     }
-    header.pack_start(&back);
-    let title = gtk::Label::new(Some(if is_edit { "Edit provider" } else { "Add provider" }));
-    title.add_css_class("lc-providers-title");
-    header.set_title_widget(Some(&title));
-    window.set_titlebar(Some(&header));
+    dialog.add_start(&back);
 
     let form = Form::new();
     let ctx = Rc::new(EditorCtx {
@@ -1029,44 +1008,33 @@ fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<
         form.clear();
     }
 
-    let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.add_css_class("lc-root");
-    let scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vscrollbar_policy(gtk::PolicyType::Automatic)
-        .vexpand(true)
-        .child(&form.root)
-        .build();
-    scroll.add_css_class("lc-dialog-scroll");
-    root.append(&scroll);
+    dialog.root.append(&chrome::wrap_scroll(&form.root));
 
     let status = gtk::Label::new(None);
-    status.add_css_class("lc-tiny");
+    status.add_css_class("lc-dialog-status");
     status.add_css_class("lc-dim");
     status.set_xalign(0.0);
     status.set_hexpand(true);
     status.set_wrap(true);
 
-    let foot = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    foot.add_css_class("lc-form-foot");
-    foot.append(&status);
-    let apply = gtk::Button::new();
-    apply.add_css_class("lc-primary");
-    apply.set_hexpand(true);
-    let apply_row = gtk::Box::new(gtk::Orientation::Horizontal, 7);
-    apply_row.set_valign(gtk::Align::Center);
-    apply_row.set_halign(gtk::Align::Center);
-    let apply_check = gtk::Image::from_icon_name("lc-object-select-symbolic");
-    apply_check.set_pixel_size(15);
-    apply_row.append(&apply_check);
-    let apply_text = gtk::Label::new(Some(if is_edit { "Save changes" } else { "Add provider" }));
-    apply_row.append(&apply_text);
-    apply.set_child(Some(&apply_row));
-    foot.append(&apply);
-    root.append(&foot);
+    let cancel = gtk::Button::with_label("Cancel");
+    cancel.add_css_class("lc-secondary");
+    {
+        let window = window.clone();
+        cancel.connect_clicked(move |_| window.close());
+    }
 
-    window.set_child(Some(&root));
-    window.present();
+    let apply = gtk::Button::with_label("Save");
+    apply.add_css_class("lc-primary");
+
+    let foot = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    foot.add_css_class("lc-dialog-footer");
+    foot.append(&status);
+    foot.append(&cancel);
+    foot.append(&apply);
+    dialog.root.append(&foot);
+
+    dialog.present();
     form.display.grab_focus();
 
     // ---- fetch the model catalogue ------------------------------------
@@ -1093,6 +1061,7 @@ fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<
             let form = form.clone();
             let status = status.clone();
             let window = window.clone();
+            let state = state.clone();
             glib::MainContext::default().spawn_local(async move {
                 match rx.await {
                     Ok(Ok(models)) => {
@@ -1110,7 +1079,7 @@ fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<
                             }
                         } else if open_picker || form.model_id.text().trim().is_empty() {
                             let form_for_pick = form.clone();
-                            pick_model(&window, &ids, move |id| {
+                            pick_model(&state, &window, &ids, move |id| {
                                 form_for_pick.model_id.set_text(&id);
                                 if form_for_pick.display.text().trim().is_empty() {
                                     form_for_pick.display.set_text(&id);
@@ -1257,10 +1226,13 @@ fn form_row(label: &str, widget: &impl IsA<gtk::Widget>) -> gtk::Box {
     row
 }
 
-fn entry(placeholder: &str) -> gtk::Entry {
+fn entry(placeholder: &str, mono: bool) -> gtk::Entry {
     let entry = gtk::Entry::new();
     entry.set_placeholder_text(Some(placeholder));
-    entry.add_css_class("lc-input");
+    entry.add_css_class("lc-field");
+    if mono {
+        entry.add_css_class("lc-mono");
+    }
     entry
 }
 
@@ -1268,7 +1240,7 @@ fn spin(min: f64, max: f64, step: f64, value: f64) -> gtk::SpinButton {
     let spin = gtk::SpinButton::with_range(min, max, step);
     spin.set_value(value);
     spin.set_digits(if step < 1.0 { 2 } else { 0 });
-    spin.add_css_class("lc-input");
+    spin.add_css_class("lc-field");
     spin
 }
 
@@ -1421,46 +1393,28 @@ fn placeholder_row(text: &str) -> gtk::ListBoxRow {
 }
 
 /// Searchable list of model ids returned by an endpoint.
-fn pick_model<F: Fn(String) + 'static>(parent: &gtk::Window, ids: &[String], on_pick: F) {
-    let window = gtk::Window::builder()
-        .title("Pick a model")
-        .modal(true)
-        .resizable(true)
-        .default_width(460)
-        .default_height(420)
-        .build();
-    window.add_css_class("lc-dialog");
-    window.set_transient_for(Some(parent));
-    add_escape(&window);
-
-    let header = gtk::HeaderBar::new();
-    let heading = gtk::Label::new(Some("Pick a model"));
-    heading.add_css_class("lc-providers-title");
-    header.set_title_widget(Some(&heading));
-    window.set_titlebar(Some(&header));
-
-    let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.add_css_class("lc-root");
+fn pick_model<F: Fn(String) + 'static>(
+    state: &Rc<UiState>,
+    parent: &gtk::Window,
+    ids: &[String],
+    on_pick: F,
+) {
+    let dialog = chrome::Dialog::new(state, "Pick a model");
+    dialog.window.set_default_size(460, 460);
+    dialog.window.set_transient_for(Some(parent));
 
     let search = gtk::SearchEntry::new();
     search.set_placeholder_text(Some("Search fetched models…"));
-    search.add_css_class("lc-input");
-    search.set_margin_start(12);
-    search.set_margin_end(12);
-    search.set_margin_top(10);
-    search.set_margin_bottom(6);
-    root.append(&search);
+    search.add_css_class("lc-field");
+    let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    search_row.add_css_class("lc-settings-searchrow");
+    search_row.append(&search);
+    dialog.add_below_header(&search_row);
 
     let list = gtk::ListBox::new();
     list.add_css_class("lc-treeview");
     list.set_selection_mode(gtk::SelectionMode::Single);
-    let scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vscrollbar_policy(gtk::PolicyType::Automatic)
-        .vexpand(true)
-        .child(&list)
-        .build();
-    root.append(&scroll);
+    dialog.root.append(&chrome::wrap_scroll(&list));
 
     let ids = Rc::new(ids.to_vec());
     let rebuild: Rc<dyn Fn(&str)> = {
@@ -1502,7 +1456,7 @@ fn pick_model<F: Fn(String) + 'static>(parent: &gtk::Window, ids: &[String], on_
         search.connect_search_changed(move |entry| rebuild(&entry.text()));
     }
     {
-        let dialog = window.clone();
+        let window = dialog.window.clone();
         let on_pick = Rc::new(on_pick);
         list.connect_row_activated(move |_, row| {
             let id = row.widget_name().to_string();
@@ -1510,12 +1464,11 @@ fn pick_model<F: Fn(String) + 'static>(parent: &gtk::Window, ids: &[String], on_
                 return;
             }
             on_pick(id);
-            dialog.close();
+            window.close();
         });
     }
 
-    window.set_child(Some(&root));
-    window.present();
+    dialog.present();
     search.grab_focus();
 }
 

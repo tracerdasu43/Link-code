@@ -1321,134 +1321,194 @@ button.lc-provider-tab:checked {
 }
 
 /* ==================================================== providers screen */
-.lc-providers { background-color: @lc_bg; }
-.lc-providers-head { padding: 12px 16px; }
-.lc-providers-title { font-size: 15px; font-weight: 700; color: @lc_text; }
-.lc-providers-sub { font-size: 10.5px; color: @lc_muted; }
+.lc-providers { background-color: @lc_surf; }
 
-.lc-banner {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 14px;
+/* Hero card: soft-orange wash, accent outline, sparkle tile. */
+.lc-hero {
+  background-image: linear-gradient(180deg, @lc_soft, transparent 82%);
+  background-color: @lc_surf;
+  border: 1px solid @lc_accl;
+  border-radius: 10px;
   padding: 10px 12px;
 }
-.lc-banner-label { font-size: 11px; font-weight: 600; color: @lc_text; }
-.lc-banner-text { font-size: 10px; color: @lc_muted; }
+.lc-hero-tile {
+  min-width: 30px; min-height: 30px;
+  background-color: @lc_acc;
+  border-radius: 9px;
+}
+.lc-hero-tile image { color: @lc_ondark; }
+.lc-hero-title { font-size: 12.5px; font-weight: 600; color: @lc_text; }
+.lc-hero-sub { font-size: 11px; color: @lc_mute; }
+.lc-hero-help { color: @lc_mute; }
 
 .lc-provider-card {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 14px;
-  padding: 10px 12px;
+  background-color: @lc_panel;
+  border: 1px solid @lc_line;
+  border-radius: 10px;
+  padding: 8px 10px;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.lc-provider-card:hover { border-color: @lc_border_strong; }
-.lc-provider-card.lc-provider-card-selected {
-  background-color: @lc_accent_tint;
-  border: 1.5px solid @lc_accent_border;
+.lc-provider-card:hover { border-color: @lc_line2; }
+.lc-provider-card.lc-provider-card-default { border-color: @lc_accl; }
+.lc-provider-tile {
+  min-width: 30px; min-height: 30px;
+  background-color: @lc_raise;
+  border-radius: 9px;
 }
-.lc-provider-name { font-size: 12px; font-weight: 700; color: @lc_text; }
-.lc-provider-model { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 10px; color: @lc_muted; }
-.lc-provider-model.lc-none { color: @lc_err; }
+.lc-provider-initial { font-size: 13px; font-weight: 700; color: @lc_acc; }
+.lc-provider-name { font-size: 12.5px; font-weight: 600; color: @lc_text; }
+.lc-provider-model {
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  font-size: 10.5px;
+  color: @lc_faint;
+}
 
-.lc-status-badge {
-  background-color: @lc_surface2;
-  border: 1px solid @lc_border;
+/* Reachability dot pinned to the avatar's bottom-right corner. */
+.lc-status-dot {
+  min-width: 8px; min-height: 8px;
+  border-radius: 999px;
+  margin: 0 1px 1px 0;
+  box-shadow: 0 0 0 2px @lc_panel;
+}
+.lc-status-dot.online { background-color: @lc_ok; }
+.lc-status-dot.offline { background-color: @lc_faint; }
+
+/* Pills: accent tag, neutral "Own key". */
+.lc-pill {
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
 }
-.lc-status-badge.hosted { color: @lc_ok; border-color: @lc_ok_border; }
-.lc-status-badge.own-key { color: @lc_accent; border-color: @lc_accent_border; }
-.lc-status-badge.local { color: @lc_info; border-color: @lc_info_border; }
+.lc-pill-own {
+  background-color: transparent;
+  border: 1px solid @lc_line2;
+  color: @lc_mute;
+}
+.lc-pill-local {
+  background-color: @lc_soft;
+  border: 1px solid transparent;
+  color: @lc_acc;
+}
+.lc-pill-hosted {
+  background-color: @lc_raise;
+  border: 1px solid transparent;
+  color: @lc_mute;
+}
+
+/* Star toggle: muted outline idle, filled accent while default. */
+button.lc-star { color: @lc_mute; }
+button.lc-star:hover { color: @lc_acc; }
+button.lc-star.on { color: @lc_acc; }
+button.lc-star.on image { color: @lc_acc; }
+
+/* Provider overflow-menu items. */
+.lc-menu-item {
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: @lc_text;
+  font-size: 12px;
+}
+.lc-menu-item:hover { background-color: @lc_raise; }
+.lc-menu-item.lc-danger { color: @lc_err; }
+
+/* Empty provider list. */
+.lc-empty-tile {
+  min-width: 44px; min-height: 44px;
+  background-color: @lc_soft;
+  border: 1px solid @lc_accl;
+  border-radius: 12px;
+}
+.lc-empty-tile image { color: @lc_acc; }
+.lc-empty-title { font-size: 14px; font-weight: 600; color: @lc_text; }
+.lc-empty-hint { font-size: 11px; color: @lc_mute; }
 
 /* Provider type chips in the add form. */
 button.lc-type-chip {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 12px;
-  min-height: 38px;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 9px;
+  min-height: 34px;
   min-width: 80px;
-  padding: 6px 10px;
-  color: @lc_muted;
-  font-size: 10.5px;
+  padding: 5px 10px;
+  color: @lc_mute;
+  font-size: 11px;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-button.lc-type-chip:hover { border-color: @lc_border_strong; color: @lc_text; }
+button.lc-type-chip:hover { background-color: @lc_raise; border-color: @lc_line2; color: @lc_text; }
 button.lc-type-chip:checked {
-  background-color: @lc_accent_tint;
-  border: 1.5px solid @lc_accent_border;
-  color: @lc_accent;
+  background-color: @lc_soft;
+  border: 1px solid @lc_accl;
+  color: @lc_acc;
 }
 button.lc-type-chip .anthropic { color: @lc_p_anthropic; }
 button.lc-type-chip .gemini { color: @lc_syn_blue; }
 button.lc-type-chip .ollama { color: @lc_syn_tan; }
 button.lc-type-chip .openai { color: @lc_ok; }
-.lc-chip-check { color: @lc_accent; }
-.lc-chip-lock { color: @lc_muted2; }
+.lc-chip-check { color: @lc_acc; }
+.lc-chip-lock { color: @lc_faint; }
+
+/* Add/edit form card groups. */
 .lc-form-card {
-  background-color: @lc_surface;
-  border: 1px solid @lc_border;
-  border-radius: 14px;
-  padding: 12px;
-}
-.lc-form-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: @lc_muted; }
-.lc-form-hint { font-size: 10px; color: @lc_muted2; }
-.lc-key-row {
-  background-color: @lc_surface2;
-  border: 1px solid @lc_border;
+  background-color: @lc_panel;
+  border: 1px solid @lc_line;
   border-radius: 10px;
-  padding: 2px 4px 2px 6px;
+  padding: 10px 12px;
 }
-.lc-key-row entry.lc-input {
+.lc-form-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: @lc_faint;
+}
+.lc-form-hint { font-size: 11px; color: @lc_faint; }
+
+.lc-key-row {
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 7px;
+  padding: 0 2px 0 4px;
+}
+.lc-key-row entry.lc-field {
   background-color: transparent;
   border-color: transparent;
+  box-shadow: none;
   min-height: 28px;
 }
-.lc-key-row entry.lc-input:focus-within {
-  border-color: @lc_accent_border;
+.lc-key-row entry.lc-field:focus-within,
+.lc-key-row entry.lc-field:focus {
+  border-color: @lc_acc;
+  box-shadow: none;
 }
-.lc-link { color: @lc_accent; font-size: 10px; }
-.lc-lock-badge { color: @lc_muted2; font-size: 9.5px; }
-
-/* Provider icon tile, shared by the list and the add form. */
-.lc-provider-tile {
-  min-width: 40px; min-height: 40px;
-  background-color: @lc_surface2;
-  border: 1px solid @lc_border;
-  border-radius: 12px;
-  color: @lc_text;
-}
-.lc-provider-tile.lc-tile-lg { min-width: 44px; min-height: 44px; border-radius: 12px; }
-.lc-provider-tile.anthropic { color: @lc_p_anthropic; }
-.lc-provider-tile.gemini { color: @lc_syn_blue; }
-.lc-provider-tile.ollama { color: @lc_syn_tan; }
-.lc-provider-tile.openai { color: @lc_ok; }
-.lc-provider-tile.local { color: @lc_info; }
-.lc-provider-tile label { color: @lc_text; font-size: 12.5px; font-weight: 700; }
-.lc-provider-tile.anthropic label { color: @lc_p_anthropic; }
-.lc-provider-tile.gemini label { color: @lc_syn_blue; }
-.lc-provider-tile.ollama label { color: @lc_syn_tan; }
-.lc-provider-tile.openai label { color: @lc_ok; }
-.lc-provider-tile.local label { color: @lc_info; }
-
-/* Sticky action bar at the foot of the add/edit form. */
-.lc-form-foot {
-  background-color: @lc_sidebar;
-  border-top: 1px solid @lc_border;
-  padding: 10px 16px;
-}
-.lc-form-foot button.lc-primary { min-height: 36px; padding: 0 16px; }
+.lc-link { color: @lc_acc; font-size: 11px; }
+.lc-lock-badge { color: @lc_faint; font-size: 10px; }
 
 /* Advanced section of the add form. */
 .lc-advanced { color: @lc_text; }
 .lc-advanced > title {
-  font-size: 10.5px;
-  color: @lc_muted;
+  font-size: 11px;
+  color: @lc_mute;
   padding: 4px 0;
 }
 .lc-advanced > title:hover { color: @lc_text; }
+
+/* Status line in a dialog footer. */
+.lc-dialog-status { font-size: 11px; margin-right: 6px; }
+
+/* Secondary dialog button (Cancel). */
+button.lc-secondary {
+  background-image: none;
+  background-color: @lc_surf;
+  border: 1px solid @lc_line2;
+  border-radius: 9px;
+  padding: 0 14px;
+  min-height: 32px;
+  font-size: 12px;
+  color: @lc_text;
+}
+button.lc-secondary:hover { background-color: @lc_raise; }
+.lc-dialog-footer button.lc-primary { border-radius: 9px; min-height: 32px; padding: 0 16px; }
 
 /* ============================================================ scrollbars */
 scrollbar { background-color: transparent; border: none; }

@@ -265,19 +265,29 @@ pub const ICONS: &[(&str, &[u8])] = &[
 
 /// Install the bundled app mark and symbolic icon set into a private icon
 /// theme directory and add it to the display's theme search path.
+///
+/// The icons must live under a proper theme layout
+/// (`<root>/hicolor/scalable/{actions,apps}/`) for GTK to classify them as
+/// symbolic. A flat directory of `*-symbolic.svg` files is *not* detected as
+/// symbolic, so `stroke="currentColor"` would resolve to black and the icon
+/// would ignore the CSS `color`. `add_search_path` therefore points at the
+/// theme root, not the folder holding the SVGs.
 pub fn install_icons() -> PathBuf {
-    let dir = config_paths::data_dir().join("icons");
-    let _ = std::fs::create_dir_all(&dir);
+    let root = config_paths::data_dir().join("icons");
+    let actions = root.join("hicolor/scalable/actions");
+    let apps = root.join("hicolor/scalable/apps");
+    let _ = std::fs::create_dir_all(&actions);
+    let _ = std::fs::create_dir_all(&apps);
     // The brand mark, used as the window/app icon.
-    write_if_changed(&dir.join("link-code.svg"), LOGO_SVG.as_bytes());
+    write_if_changed(&apps.join("link-code.svg"), LOGO_SVG.as_bytes());
     // The bundled symbolic set, drawn by every panel below.
     for (name, bytes) in ICONS {
-        write_if_changed(&dir.join(name), bytes);
+        write_if_changed(&actions.join(name), bytes);
     }
     if let Some(display) = gdk::Display::default() {
-        gtk::IconTheme::for_display(&display).add_search_path(&dir);
+        gtk::IconTheme::for_display(&display).add_search_path(&root);
     }
-    dir
+    root
 }
 
 /// Write `bytes` to `path` only when the content differs, so a normal launch
