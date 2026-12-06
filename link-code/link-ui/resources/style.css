@@ -160,26 +160,61 @@ label { color: @lc_text; }
 
 /* --------------------------------------------------------------- header */
 .lc-header {
-  background-color: @lc_bg;
-  border-bottom: 1px solid @lc_border;
-  min-height: 38px;
-  padding: 0 8px;
+  background-color: @lc_panel;
+  background-image: none;
+  border-bottom: 1px solid @lc_line;
+  min-height: 40px;
+  padding: 0;
 }
-.lc-logo-mark { color: @lc_accent; font-size: 12px; }
+/* Keep the titlebar and the native window controls inside the 40px bar. */
+.lc-header box { min-height: 0; padding: 0; }
+.lc-header windowcontrols { min-height: 0; margin: 0 6px; }
+.lc-header windowcontrols button {
+  min-width: 28px; min-height: 28px;
+  margin: 0; padding: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+/* The stock controls draw their round background on the inner image, which
+   makes them circular. Move the fill onto the 7px-radius button instead. */
+.lc-header windowcontrols button > image {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+}
+.lc-header windowcontrols button:hover { background-color: @lc_raise; }
+.lc-header windowcontrols button:active { background-color: @lc_hov; }
+.lc-brand-mark {
+  color: @lc_acc;
+  font-size: 8px;
+  text-shadow: 0 0 8px @lc_accl;
+}
+.lc-brand-text {
+  font-family: "Inter Tight", system-ui, Cantarell, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: @lc_text;
+}
+.lc-header-divider {
+  background-color: @lc_line2;
+  min-width: 1px;
+  min-height: 16px;
+  margin: 0 4px;
+}
 .lc-header-button {
   min-height: 28px; min-width: 28px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 2px 6px;
-  color: @lc_muted;
+  border-radius: 7px;
+  padding: 0;
+  color: @lc_mute;
   transition: background-color 160ms ease, color 160ms ease,
               border-color 160ms ease;
 }
-.lc-header-button:hover { background-color: @lc_surface2; color: @lc_text; }
+.lc-header-button:hover { background-color: @lc_raise; color: @lc_text; }
 .lc-header-button:checked {
-  color: @lc_accent; background-color: @lc_accent_tint;
-  border-color: @lc_border;
+  color: @lc_acc; background-color: @lc_soft;
+  border-color: @lc_line;
 }
 
 /* --------------------------------------------------------- icon buttons */
@@ -222,34 +257,34 @@ button.lc-plus image { color: @lc_dark_text; }
 
 /* --------------------------------------------------------------- rail */
 .lc-rail {
-  background-color: @lc_sidebar;
-  border-right: 1px solid @lc_border;
-  padding: 8px 4px;
-  min-width: 48px;
+  background-color: @lc_panel;
+  border-right: 1px solid @lc_line;
+  padding: 6px 4px;
+  min-width: 36px;
 }
 .lc-rail button {
-  background: transparent; border: none; border-radius: 12px;
-  padding: 7px; min-width: 32px; min-height: 32px;
-  color: @lc_muted; transition: background-color 160ms ease, color 160ms ease;
+  background: transparent; border: none; border-radius: 8px;
+  padding: 5px; min-width: 26px; min-height: 26px;
+  color: @lc_mute; transition: background-color 160ms ease, color 160ms ease;
 }
-.lc-rail button:hover { background-color: @lc_surface2; color: @lc_text; }
+.lc-rail button:hover { background-color: @lc_raise; color: @lc_text; }
 .lc-rail button:checked {
-  color: @lc_accent; background-color: @lc_accent_tint;
+  color: @lc_acc; background-color: @lc_soft;
 }
 
 /* --------------------------------------------------------------- panels */
-.lc-sidebar { background-color: @lc_sidebar; border-right: 1px solid @lc_border; }
+.lc-sidebar { background-color: @lc_panel; border-right: 1px solid @lc_line; }
 .lc-center  { background-color: @lc_bg; }
-.lc-agent   { background-color: @lc_bg; }
-.lc-bottom  { background-color: @lc_bg; border-top: 1px solid @lc_border; }
+.lc-agent   { background-color: @lc_panel; }
+.lc-bottom  { background-color: @lc_panel; border-top: 1px solid @lc_line; }
 
 .lc-status {
-  background-color: @lc_sidebar;
-  border-top: 1px solid @lc_border;
-  min-height: 26px; padding: 0 10px;
-  font-size: 10px; color: @lc_muted;
+  background-color: @lc_panel;
+  border-top: 1px solid @lc_line;
+  min-height: 24px; padding: 0 10px;
+  font-size: 10.5px; color: @lc_faint;
 }
-.lc-status .lc-sep { color: @lc_muted2; }
+.lc-status .lc-sep { color: @lc_mute; }
 
 /* ---------------------------------------------------------------- cards */
 .lc-card {
@@ -325,7 +360,7 @@ button.lc-pill-btn {
 button.lc-pill-btn:hover { border-color: @lc_border_strong; background-color: @lc_hov; }
 
 /* Section heading rows -------------------------------------------------- */
-.lc-side-section { padding: 12px 12px 4px 12px; }
+.lc-side-section { padding: 12px 10px 4px 10px; }
 .lc-count-badge {
   background-color: @lc_surface2;
   border: 1px solid @lc_border;
@@ -1236,12 +1271,16 @@ button.lc-type-chip .openai { color: @lc_ok; }
 /* ============================================================ scrollbars */
 scrollbar { background-color: transparent; border: none; }
 scrollbar slider {
-  background-color: @lc_surface2;
+  background-color: @lc_raise;
   border-radius: 999px;
   min-width: 6px; min-height: 6px;
   border: none;
+  /* The stock overlay-scrollbar slider carries a negative margin; without
+     resetting it the measured minimum goes negative and GTK logs a
+     "GtkGizmo (slider) reported min width -6" warning for every slider. */
+  margin: 0;
 }
-scrollbar slider:hover { background-color: @lc_border_strong; }
+scrollbar slider:hover { background-color: @lc_hov; }
 scrollbar.horizontal slider { min-height: 6px; }
 scrollbar.vertical slider { min-width: 6px; }
 scrolledwindow undershoot.top, scrolledwindow undershoot.bottom,

@@ -311,18 +311,10 @@ pub fn install() {
 /// Apply the user's appearance preferences.
 pub fn apply_preferences(appearance: &link_core::config::AppearanceSettings) {
     let _ = appearance.high_contrast;
-    if let Some(settings) = gtk::Settings::default() {
-        // libadwaita drives its own windows from `adw::StyleManager` below.
-        // Plain `gtk::Window`s (dialogs) follow the GTK theme instead, so pin
-        // the dark variant explicitly; without this the command palette and
-        // models dialog render on white.
-        if settings
-            .gtk_theme_name()
-            .map(|name| name != "Adwaita-dark")
-            .unwrap_or(true)
-        {
-            settings.set_gtk_theme_name(Some("Adwaita-dark"));
-        }
-    }
+    // Force dark through libadwaita rather than pinning `gtk-theme-name` to
+    // "Adwaita-dark". The libadwaita theme is applied to the whole display
+    // (including the plain `gtk::Window` dialogs), so they inherit this dark
+    // palette too; pinning the GTK theme instead imposes a hard 42px floor on
+    // the 40px header bar that application CSS cannot override.
     adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark);
 }

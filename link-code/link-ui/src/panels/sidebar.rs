@@ -123,7 +123,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     // THREADS ------------------------------------------------------------
     let threads_head = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     threads_head.add_css_class("lc-side-section");
-    let threads_label = gtk::Label::new(Some("THREADS"));
+    let threads_label = gtk::Label::new(Some("CHATS"));
     threads_label.add_css_class("lc-section");
     threads_head.append(&threads_label);
     thread_count.add_css_class("lc-count-badge");
@@ -147,7 +147,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     files_toggle.set_child(Some(&gtk::Label::new(Some("▾"))));
     files_toggle.set_tooltip_text(Some("Collapse project files"));
     files_head.append(&files_toggle);
-    let files_label = gtk::Label::new(Some("PROJECT FILES"));
+    let files_label = gtk::Label::new(Some("FILES"));
     files_label.add_css_class("lc-section");
     files_head.append(&files_label);
     let files_spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);

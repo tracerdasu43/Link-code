@@ -27,20 +27,26 @@ use crate::panels;
 use crate::state::{UiState, Widgets};
 use crate::widgets;
 
-/// Default window size: roughly a large terminal window, not a full-screen IDE.
-const DEFAULT_WIDTH: i32 = 960;
+/// Default window size: the exact size the design is drawn at.
+const DEFAULT_WIDTH: i32 = 1008;
 const DEFAULT_HEIGHT: i32 = 620;
 /// Smallest size the three columns stay usable at.
 const MIN_WIDTH: i32 = 860;
 const MIN_HEIGHT: i32 = 520;
 
 /// Minimum widths for the three columns, in pixels.
-const SIDEBAR_MIN: i32 = 200;
+const SIDEBAR_MIN: i32 = 180;
 const EDITOR_MIN: i32 = 320;
-const AGENT_MIN: i32 = 300;
+const AGENT_MIN: i32 = 260;
+/// Design defaults for the three resizable panes.
+const SIDEBAR_DEFAULT: i32 = 216;
+const AGENT_DEFAULT: i32 = 292;
+const BOTTOM_DEFAULT: i32 = 168;
 /// Height kept for the editor and the bottom panel.
 const EDITOR_MIN_HEIGHT: i32 = 180;
 const BOTTOM_MIN_HEIGHT: i32 = 130;
+/// Width of the icon rail that sits left of every column.
+const RAIL_WIDTH: i32 = 44;
 
 fn clamp_paned(paned: &gtk::Paned, start_min: i32, end_min: i32) {
     let total = if paned.orientation() == gtk::Orientation::Horizontal {
@@ -114,11 +120,18 @@ impl LinkWindow {
         header.add_css_class("lc-header");
         header.set_show_title_buttons(true);
 
-        let logo = gtk::Label::new(Some("\u{25c6} LINK CODE"));
-        logo.add_css_class("lc-title");
-        logo.add_css_class("lc-accent");
-        header.set_title_widget(Some(&logo));
+        // Center: the brand mark (a soft-glowing diamond) plus the wordmark.
+        let brand = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+        brand.add_css_class("lc-brand");
+        let brand_mark = gtk::Label::new(Some("\u{25c6}"));
+        brand_mark.add_css_class("lc-brand-mark");
+        let brand_text = gtk::Label::new(Some("Link Code"));
+        brand_text.add_css_class("lc-brand-text");
+        brand.append(&brand_mark);
+        brand.append(&brand_text);
+        header.set_title_widget(Some(&brand));
 
+        // Left: open folder, new session.
         let open_folder = gtk::Button::from_icon_name("lc-folder-open-symbolic");
         open_folder.add_css_class("lc-header-button");
         open_folder.set_tooltip_text(Some("Open folder (Ctrl+O)"));
@@ -137,23 +150,13 @@ impl LinkWindow {
         }
         header.pack_start(&new_chat);
 
-        let model_button = gtk::Button::new();
-        widgets::set_button_text_for(
-            &model_button,
-            "no model",
-            24,
-            gtk::pango::EllipsizeMode::End,
-        );
-        model_button.add_css_class("lc-ghost");
-        model_button.add_css_class("lc-mono");
-        model_button.add_css_class("lc-tiny");
-        {
-            let state = state.clone();
-            model_button.connect_clicked(move |button| {
-                widgets::model_badge::show_picker(&state, button.upcast_ref());
-            });
-        }
-        header.pack_end(&model_button);
+        // Right, packed so they read left-to-right as: providers, settings,
+        // search, divider, then the window controls.
+        let divider = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        divider.add_css_class("lc-header-divider");
+        divider.set_width_request(1);
+        divider.set_height_request(16);
+        header.pack_end(&divider);
 
         let palette = gtk::Button::from_icon_name("lc-system-search-symbolic");
         palette.add_css_class("lc-header-button");
@@ -164,15 +167,6 @@ impl LinkWindow {
         }
         header.pack_end(&palette);
 
-        let models = gtk::Button::from_icon_name("lc-applications-system-symbolic");
-        models.add_css_class("lc-header-button");
-        models.set_tooltip_text(Some("Models (Ctrl+M)"));
-        {
-            let state = state.clone();
-            models.connect_clicked(move |_| crate::dialogs::models::present(&state));
-        }
-        header.pack_end(&models);
-
         let settings = gtk::Button::from_icon_name("lc-emblem-system-symbolic");
         settings.add_css_class("lc-header-button");
         settings.set_tooltip_text(Some("Settings (Ctrl+,)"));
@@ -182,12 +176,21 @@ impl LinkWindow {
         }
         header.pack_end(&settings);
 
+        let providers = gtk::Button::from_icon_name("lc-applications-science-symbolic");
+        providers.add_css_class("lc-header-button");
+        providers.set_tooltip_text(Some("AI providers (Ctrl+M)"));
+        {
+            let state = state.clone();
+            providers.connect_clicked(move |_| crate::dialogs::models::present(&state));
+        }
+        header.pack_end(&providers);
+
         toolbar.add_top_bar(&header);
 
         // ---- rail --------------------------------------------------------
         let rail = gtk::Box::new(gtk::Orientation::Vertical, 4);
         rail.add_css_class("lc-rail");
-        rail.set_width_request(48);
+        rail.set_width_request(RAIL_WIDTH);
         rail.set_margin_top(8);
         rail.set_margin_bottom(8);
 
@@ -229,7 +232,7 @@ impl LinkWindow {
         let v_paned = gtk::Paned::new(gtk::Orientation::Vertical);
         v_paned.set_start_child(Some(&editor.root));
         v_paned.set_end_child(Some(&bottom.root));
-        v_paned.set_position(400);
+        v_paned.set_position(DEFAULT_HEIGHT - 40 - 24 - BOTTOM_DEFAULT);
         v_paned.set_resize_start_child(true);
         v_paned.set_shrink_start_child(false);
         v_paned.set_resize_end_child(false);
@@ -238,7 +241,7 @@ impl LinkWindow {
         let agent_paned = gtk::Paned::new(gtk::Orientation::Horizontal);
         agent_paned.set_start_child(Some(&v_paned));
         agent_paned.set_end_child(Some(&agent.root));
-        agent_paned.set_position(620);
+        agent_paned.set_position(DEFAULT_WIDTH - RAIL_WIDTH - SIDEBAR_DEFAULT - AGENT_DEFAULT);
         agent_paned.set_resize_start_child(true);
         agent_paned.set_shrink_start_child(false);
         agent_paned.set_resize_end_child(false);
@@ -247,7 +250,7 @@ impl LinkWindow {
         let h_paned = gtk::Paned::new(gtk::Orientation::Horizontal);
         h_paned.set_start_child(Some(&sidebar.root));
         h_paned.set_end_child(Some(&agent_paned));
-        h_paned.set_position(280);
+        h_paned.set_position(SIDEBAR_DEFAULT);
         h_paned.set_resize_start_child(false);
         h_paned.set_shrink_start_child(false);
         h_paned.set_resize_end_child(true);
@@ -292,7 +295,7 @@ impl LinkWindow {
             send_button: agent.send_button.clone(),
             stop_button: agent.stop_button.clone(),
             mode_button: agent.mode_button.clone(),
-            model_button: model_button.clone(),
+            model_button: status.model.clone(),
             composer_model_button: agent.composer_model_button.clone(),
             context_bar: agent.context_bar.clone(),
             context_label: agent.context_label.clone(),
@@ -314,11 +317,19 @@ impl LinkWindow {
         });
         *state.widgets.borrow_mut() = Some(widgets.clone());
 
+        // While we are applying the stored (or default) pane sizes at startup,
+        // GTK emits `position` notifications of its own. Those are not user
+        // drags, so they must not be written back to the config — otherwise the
+        // design defaults get clobbered by whatever GTK picks during the first
+        // allocation. Cleared once the initial fit has been applied.
+        let restoring = Rc::new(std::cell::Cell::new(true));
+
         // Restore the remembered column widths, then keep them usable as the
         // window shrinks. Every position is clamped so one column can never
         // eat the minimum width of its neighbour.
         {
             let state = state.clone();
+            let restoring = restoring.clone();
             let fitted = Rc::new(std::cell::Cell::new(false));
             window.connect_map(move |_| {
                 if fitted.replace(true) {
@@ -327,6 +338,7 @@ impl LinkWindow {
                 // `GtkWindow` has not been allocated at map time, so measure
                 // after the first layout pass instead.
                 let state = state.clone();
+                let restoring = restoring.clone();
                 glib::idle_add_local_once(move || {
                     let Some(widgets) = state.widgets() else {
                         return;
@@ -346,9 +358,9 @@ impl LinkWindow {
                     let sidebar = layout
                         .get("sidebar")
                         .copied()
-                        .unwrap_or_else(|| (width / 4).clamp(SIDEBAR_MIN, 300));
+                        .unwrap_or(SIDEBAR_DEFAULT);
                     let max_sidebar =
-                        (width - 48 - EDITOR_MIN - AGENT_MIN - 10).max(SIDEBAR_MIN);
+                        (width - RAIL_WIDTH - EDITOR_MIN - AGENT_MIN - 10).max(SIDEBAR_MIN);
                     widgets
                         .h_paned
                         .set_position(sidebar.clamp(SIDEBAR_MIN, max_sidebar));
@@ -356,11 +368,12 @@ impl LinkWindow {
                     let columns = if widgets.agent_paned.width() > 0 {
                         widgets.agent_paned.width()
                     } else {
-                        width - 48 - sidebar
+                        width - RAIL_WIDTH - sidebar
                     };
-                    let agent = layout.get("agent").copied().unwrap_or_else(|| {
-                        (columns / 3).clamp(AGENT_MIN, 440)
-                    });
+                    let agent = layout
+                        .get("agent")
+                        .copied()
+                        .unwrap_or(AGENT_DEFAULT);
                     let max_agent = (columns - EDITOR_MIN - 8).max(AGENT_MIN);
                     widgets
                         .agent_paned
@@ -371,14 +384,18 @@ impl LinkWindow {
                     } else {
                         (height - 90).max(EDITOR_MIN_HEIGHT + BOTTOM_MIN_HEIGHT)
                     };
-                    let bottom = layout.get("bottom").copied().unwrap_or_else(|| {
-                        (vheight / 4).clamp(BOTTOM_MIN_HEIGHT, 220)
-                    });
+                    let bottom = layout
+                        .get("bottom")
+                        .copied()
+                        .unwrap_or(BOTTOM_DEFAULT);
                     let max_bottom = (vheight - EDITOR_MIN_HEIGHT).max(BOTTOM_MIN_HEIGHT);
                     widgets
                         .v_paned
                         .set_position((vheight - bottom.clamp(BOTTOM_MIN_HEIGHT, max_bottom))
                             .max(EDITOR_MIN_HEIGHT));
+
+                    // From here on a position change is a real user drag.
+                    restoring.set(false);
                 });
             });
         }
@@ -387,6 +404,7 @@ impl LinkWindow {
         // drag writes the config once instead of on every pixel.
         {
             let state = state.clone();
+            let restoring = restoring.clone();
             let pending = Rc::new(std::cell::Cell::new(false));
             let schedule_save: Rc<dyn Fn()> = {
                 let state = state.clone();
@@ -409,8 +427,12 @@ impl LinkWindow {
 
             {
                 let state = state.clone();
+                let restoring = restoring.clone();
                 let schedule_save = schedule_save.clone();
                 h_paned.connect_notify_local(Some("position"), move |paned, _| {
+                    if restoring.get() {
+                        return;
+                    }
                     clamp_paned(paned, SIDEBAR_MIN, EDITOR_MIN + AGENT_MIN + 8);
                     let position = paned.position();
                     if position > 0 {
@@ -425,8 +447,12 @@ impl LinkWindow {
             }
             {
                 let state = state.clone();
+                let restoring = restoring.clone();
                 let schedule_save = schedule_save.clone();
                 agent_paned.connect_notify_local(Some("position"), move |paned, _| {
+                    if restoring.get() {
+                        return;
+                    }
                     clamp_paned(paned, EDITOR_MIN, AGENT_MIN);
                     let position = paned.position();
                     let width = paned.width();
@@ -442,8 +468,12 @@ impl LinkWindow {
             }
             {
                 let state = state.clone();
+                let restoring = restoring.clone();
                 let schedule_save = schedule_save.clone();
                 v_paned.connect_notify_local(Some("position"), move |paned, _| {
+                    if restoring.get() {
+                        return;
+                    }
                     clamp_paned(paned, EDITOR_MIN_HEIGHT, BOTTOM_MIN_HEIGHT);
                     let position = paned.position();
                     let height = paned.height();
@@ -552,10 +582,10 @@ impl LinkWindow {
 
 fn rail_button(icon: &str, tooltip: &str) -> gtk::Button {
     let button = gtk::Button::from_icon_name(icon);
-    button.add_css_class("lc-header-button");
+    button.add_css_class("lc-rail-button");
     button.set_tooltip_text(Some(tooltip));
-    button.set_width_request(34);
-    button.set_height_request(34);
+    button.set_width_request(36);
+    button.set_height_request(36);
     button
 }
 
