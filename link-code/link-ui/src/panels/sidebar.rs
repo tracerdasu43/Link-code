@@ -59,7 +59,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     // ---- header ---------------------------------------------------------
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     header.add_css_class("lc-sidebar-header");
-    let tile = icon_tile("utilities-terminal-symbolic", "lc-tile-sm");
+    let tile = icon_tile("lc-utilities-terminal-symbolic", "lc-tile-sm");
     header.append(&tile);
     let title = gtk::Label::new(Some("WORKSPACE"));
     title.add_css_class("lc-section");
@@ -86,7 +86,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     card.set_margin_bottom(10);
 
     let card_top = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    let folder_tile = icon_tile("folder-symbolic", "lc-tile");
+    let folder_tile = icon_tile("lc-folder-symbolic", "lc-tile");
     card_top.append(&folder_tile);
 
     let names = gtk::Box::new(gtk::Orientation::Vertical, 1);
@@ -103,7 +103,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     names.append(&workspace_path);
     card_top.append(&names);
 
-    let run = gtk::Button::from_icon_name("media-playback-start-symbolic");
+    let run = gtk::Button::from_icon_name("lc-media-playback-start-symbolic");
     run.add_css_class("lc-run-btn");
     run.set_tooltip_text(Some("Open terminal in this workspace"));
     card_top.append(&run);
@@ -131,7 +131,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     let threads_spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     threads_spacer.set_hexpand(true);
     threads_head.append(&threads_spacer);
-    let new_thread = gtk::Button::from_icon_name("list-add-symbolic");
+    let new_thread = gtk::Button::from_icon_name("lc-list-add-symbolic");
     new_thread.add_css_class("lc-plus");
     new_thread.set_tooltip_text(Some("New session"));
     threads_head.append(&new_thread);
@@ -157,7 +157,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     ide.add_css_class("lc-ide-pill");
     ide.set_tooltip_text(Some("Files open in the editor"));
     files_head.append(&ide);
-    let refresh = gtk::Button::from_icon_name("view-refresh-symbolic");
+    let refresh = gtk::Button::from_icon_name("lc-view-refresh-symbolic");
     refresh.add_css_class("lc-header-button");
     refresh.set_tooltip_text(Some("Refresh"));
     files_head.append(&refresh);
@@ -207,9 +207,9 @@ pub fn build(state: &Rc<UiState>) -> Rc<SidebarPanel> {
     // Bottom dock --------------------------------------------------------
     let dock = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     dock.add_css_class("lc-sidebar-bottom");
-    let apps = dock_button("view-grid-symbolic", "Command palette (Ctrl+K)");
-    let dock_settings = dock_button("emblem-system-symbolic", "Settings (Ctrl+,)");
-    let dock_refresh = dock_button("view-refresh-symbolic", "Refresh files");
+    let apps = dock_button("lc-view-grid-symbolic", "Command palette (Ctrl+K)");
+    let dock_settings = dock_button("lc-emblem-system-symbolic", "Settings (Ctrl+,)");
+    let dock_refresh = dock_button("lc-view-refresh-symbolic", "Refresh files");
     let dock_spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     dock_spacer.set_hexpand(true);
     dock.append(&apps);
@@ -448,7 +448,7 @@ fn add_dir_row(
     let arrow = gtk::Label::new(Some("▸"));
     arrow.add_css_class("lc-folder-arrow");
     row.append(&arrow);
-    let icon = gtk::Image::from_icon_name("folder-symbolic");
+    let icon = gtk::Image::from_icon_name("lc-folder-symbolic");
     icon.set_pixel_size(15);
     icon.add_css_class("lc-folder");
     row.append(&icon);
@@ -816,7 +816,7 @@ fn thread_card(
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     actions.set_valign(gtk::Align::Start);
 
-    let rename = gtk::Button::from_icon_name("document-edit-symbolic");
+    let rename = gtk::Button::from_icon_name("lc-document-edit-symbolic");
     rename.add_css_class("lc-thread-action");
     rename.set_tooltip_text(Some("Rename thread"));
     {
@@ -828,7 +828,7 @@ fn thread_card(
     }
     actions.append(&rename);
 
-    let remove = gtk::Button::from_icon_name("edit-delete-symbolic");
+    let remove = gtk::Button::from_icon_name("lc-edit-delete-symbolic");
     remove.add_css_class("lc-thread-action");
     remove.set_tooltip_text(Some("Delete thread"));
     {

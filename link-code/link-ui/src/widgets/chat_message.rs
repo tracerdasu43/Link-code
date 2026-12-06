@@ -45,7 +45,7 @@ impl BlockView {
         let hspacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         hspacer.set_hexpand(true);
         header.append(&hspacer);
-        let copy_btn = gtk::Button::from_icon_name("edit-copy-symbolic");
+        let copy_btn = gtk::Button::from_icon_name("lc-edit-copy-symbolic");
         copy_btn.add_css_class("lc-copy-btn");
         copy_btn.set_tooltip_text(Some("Copy reply"));
         copy_btn.set_visible(false);
@@ -214,12 +214,12 @@ impl BlockView {
 /// without a toast stealing attention from the conversation.
 fn confirm_copied(button: &gtk::Button) {
     let tooltip = button.tooltip_text();
-    button.set_icon_name("object-select-symbolic");
+    button.set_icon_name("lc-object-select-symbolic");
     button.add_css_class("lc-copied");
     button.set_tooltip_text(Some("Copied"));
     let button = button.clone();
     glib::timeout_add_seconds_local(2, move || {
-        button.set_icon_name("edit-copy-symbolic");
+        button.set_icon_name("lc-edit-copy-symbolic");
         button.remove_css_class("lc-copied");
         button.set_tooltip_text(tooltip.as_deref());
         glib::ControlFlow::Break
@@ -295,8 +295,10 @@ pub fn render_markdown_prose_only(container: &gtk::Box, text: &str) {
                 let lbl = gtk::Label::new(None);
                 let escaped = glib::markup_escape_text(name);
                 lbl.set_markup(&format!(
-                    "<span foreground=\"#9B948C\" size=\"small\">\u{21b3} {escaped} \u{2014} shown in editor</span>"
+                    "\u{21b3} {escaped} \u{2014} shown in editor"
                 ));
+                lbl.add_css_class("lc-dim");
+                lbl.add_css_class("lc-tiny");
                 lbl.set_xalign(0.0);
                 lbl.set_margin_top(2);
                 lbl.set_margin_bottom(2);
@@ -339,7 +341,7 @@ pub fn user_bubble(text: &str) -> gtk::Box {
     who.set_hexpand(true);
     hdr.append(&who);
 
-    let copy_btn = gtk::Button::from_icon_name("edit-copy-symbolic");
+    let copy_btn = gtk::Button::from_icon_name("lc-edit-copy-symbolic");
     copy_btn.add_css_class("lc-copy-btn");
     copy_btn.set_tooltip_text(Some("Copy message"));
     let text_owned = text.to_string();

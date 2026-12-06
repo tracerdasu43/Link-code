@@ -89,7 +89,7 @@ pub fn prose_markup(text: &str) -> String {
         }
         if let Some(rest) = trimmed.strip_prefix("> ") {
             out.push_str(&format!(
-                "<span foreground=\"#9a9a9a\">\u{2502} {}</span>\n",
+                "<span foreground=\"#9a918a\">\u{2502} {}</span>\n",
                 inline_markup(rest)
             ));
             continue;
@@ -119,7 +119,7 @@ pub fn inline_markup(text: &str) -> String {
     out = code_regex()
         .replace_all(&out, |caps: &regex::Captures| {
             format!(
-                "<span font_family=\"JetBrains Mono\" background=\"#1f1f1f\"> {} </span>",
+                "<span font_family=\"JetBrains Mono\" foreground=\"#ffb184\" background=\"#292522\"> {} </span>",
                 &caps[1]
             )
         })

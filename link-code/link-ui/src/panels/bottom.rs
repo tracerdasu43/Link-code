@@ -536,12 +536,12 @@ impl TerminalView {
         let cursor_tag = buffer
             .create_tag(Some("terminal-cursor"), &[])
             .expect("cursor tag");
-        cursor_tag.set_property("background", "#2f6fed");
-        cursor_tag.set_property("foreground", "#ffffff");
+        cursor_tag.set_property("background", "#f2905f");
+        cursor_tag.set_property("foreground", "#1b0e07");
         let directory_tag = buffer
             .create_tag(Some("terminal-directory"), &[])
             .expect("directory tag");
-        directory_tag.set_property("foreground", "#e8927c");
+        directory_tag.set_property("foreground", "#ffb184");
         Rc::new(Self {
             view,
             buffer,

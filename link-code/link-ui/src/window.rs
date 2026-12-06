@@ -119,7 +119,7 @@ impl LinkWindow {
         logo.add_css_class("lc-accent");
         header.set_title_widget(Some(&logo));
 
-        let open_folder = gtk::Button::from_icon_name("folder-open-symbolic");
+        let open_folder = gtk::Button::from_icon_name("lc-folder-open-symbolic");
         open_folder.add_css_class("lc-header-button");
         open_folder.set_tooltip_text(Some("Open folder (Ctrl+O)"));
         {
@@ -128,7 +128,7 @@ impl LinkWindow {
         }
         header.pack_start(&open_folder);
 
-        let new_chat = gtk::Button::from_icon_name("list-add-symbolic");
+        let new_chat = gtk::Button::from_icon_name("lc-list-add-symbolic");
         new_chat.add_css_class("lc-header-button");
         new_chat.set_tooltip_text(Some("New session"));
         {
@@ -155,7 +155,7 @@ impl LinkWindow {
         }
         header.pack_end(&model_button);
 
-        let palette = gtk::Button::from_icon_name("system-search-symbolic");
+        let palette = gtk::Button::from_icon_name("lc-system-search-symbolic");
         palette.add_css_class("lc-header-button");
         palette.set_tooltip_text(Some("Command palette (Ctrl+K)"));
         {
@@ -164,7 +164,7 @@ impl LinkWindow {
         }
         header.pack_end(&palette);
 
-        let models = gtk::Button::from_icon_name("applications-system-symbolic");
+        let models = gtk::Button::from_icon_name("lc-applications-system-symbolic");
         models.add_css_class("lc-header-button");
         models.set_tooltip_text(Some("Models (Ctrl+M)"));
         {
@@ -173,7 +173,7 @@ impl LinkWindow {
         }
         header.pack_end(&models);
 
-        let settings = gtk::Button::from_icon_name("emblem-system-symbolic");
+        let settings = gtk::Button::from_icon_name("lc-emblem-system-symbolic");
         settings.add_css_class("lc-header-button");
         settings.set_tooltip_text(Some("Settings (Ctrl+,)"));
         {
@@ -191,10 +191,10 @@ impl LinkWindow {
         rail.set_margin_top(8);
         rail.set_margin_bottom(8);
 
-        let rail_explorer = rail_button("view-list-symbolic", "Explorer (Ctrl+B)");
-        let rail_history = rail_button("document-open-recent-symbolic", "Session history");
-        let rail_agent = rail_button("utilities-terminal-symbolic", "Agent (Ctrl+\\)");
-        let rail_bottom = rail_button("utilities-system-monitor-symbolic", "Terminal (Ctrl+J)");
+        let rail_explorer = rail_button("lc-view-list-symbolic", "Explorer (Ctrl+B)");
+        let rail_history = rail_button("lc-document-open-recent-symbolic", "Session history");
+        let rail_agent = rail_button("lc-utilities-terminal-symbolic", "Agent (Ctrl+\\)");
+        let rail_bottom = rail_button("lc-utilities-system-monitor-symbolic", "Terminal (Ctrl+J)");
         rail.append(&rail_explorer);
         rail.append(&rail_history);
         rail.append(&rail_agent);
@@ -202,7 +202,7 @@ impl LinkWindow {
         let rail_spacer = gtk::Box::new(gtk::Orientation::Vertical, 0);
         rail_spacer.set_vexpand(true);
         rail.append(&rail_spacer);
-        let rail_settings = rail_button("emblem-system-symbolic", "Settings (Ctrl+,)");
+        let rail_settings = rail_button("lc-emblem-system-symbolic", "Settings (Ctrl+,)");
         rail.append(&rail_settings);
 
         // ---- panels ------------------------------------------------------

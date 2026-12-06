@@ -121,7 +121,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<GitPanel> {
     repos_title.set_xalign(0.0);
     repos_title.set_hexpand(true);
     repos_head.append(&repos_title);
-    let refresh_repos_button = gtk::Button::from_icon_name("view-refresh-symbolic");
+    let refresh_repos_button = gtk::Button::from_icon_name("lc-view-refresh-symbolic");
     refresh_repos_button.add_css_class("lc-icon-btn");
     refresh_repos_button.set_tooltip_text(Some("Reload repositories"));
     repos_head.append(&refresh_repos_button);
@@ -173,7 +173,7 @@ pub fn build(state: &Rc<UiState>) -> Rc<GitPanel> {
     branch_label.set_hexpand(true);
     branch_label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
     head.append(&branch_label);
-    let refresh_button = gtk::Button::from_icon_name("view-refresh-symbolic");
+    let refresh_button = gtk::Button::from_icon_name("lc-view-refresh-symbolic");
     refresh_button.add_css_class("lc-icon-btn");
     refresh_button.set_tooltip_text(Some("Refresh git status"));
     head.append(&refresh_button);

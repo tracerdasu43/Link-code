@@ -352,7 +352,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     top_row.set_margin_top(6);
     top_row.set_can_target(false);
 
-    let sidebar_toggle = gtk::Button::from_icon_name("sidebar-show-symbolic");
+    let sidebar_toggle = gtk::Button::from_icon_name("lc-sidebar-show-symbolic");
     sidebar_toggle.add_css_class("lc-agent-toggle");
     sidebar_toggle.set_tooltip_text(Some("Toggle sidebar (Ctrl+B)"));
     {
@@ -369,7 +369,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     let tools = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     tools.add_css_class("lc-agent-tools");
     let browser = tool_pill(
-        "applications-internet-symbolic",
+        "lc-applications-internet-symbolic",
         "Browser",
         "Open http://localhost:3000 in your browser",
     );
@@ -387,7 +387,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     }
     tools.append(&browser);
     let terminal_btn = tool_pill(
-        "utilities-terminal-symbolic",
+        "lc-utilities-terminal-symbolic",
         "Terminal",
         "Show the terminal (Ctrl+J)",
     );
@@ -435,7 +435,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     scroll_latest.set_tooltip_text(Some("Jump to the latest message"));
     {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 5);
-        let icon = gtk::Image::from_icon_name("go-down-symbolic");
+        let icon = gtk::Image::from_icon_name("lc-go-down-symbolic");
         icon.set_pixel_size(13);
         row.append(&icon);
         let label = gtk::Label::new(Some("Jump to latest"));
@@ -576,7 +576,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     bar.add_css_class("lc-composer-bar");
 
-    let attach = gtk::Button::from_icon_name("list-add-symbolic");
+    let attach = gtk::Button::from_icon_name("lc-list-add-symbolic");
     attach.add_css_class("lc-plus");
     attach.set_tooltip_text(Some("Attach a workspace file (@)"));
     {
@@ -618,7 +618,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     }
     bar.append(&mode_button);
 
-    let stop_button = gtk::Button::from_icon_name("media-playback-stop-symbolic");
+    let stop_button = gtk::Button::from_icon_name("lc-media-playback-stop-symbolic");
     stop_button.add_css_class("lc-stop");
     stop_button.set_tooltip_text(Some("Stop the agent"));
     stop_button.set_visible(false);
@@ -628,7 +628,7 @@ pub fn build(state: &Rc<UiState>) -> AgentPanel {
     }
     bar.append(&stop_button);
 
-    let send_button = gtk::Button::from_icon_name("go-next-symbolic");
+    let send_button = gtk::Button::from_icon_name("lc-go-next-symbolic");
     send_button.add_css_class("lc-send");
     send_button.set_tooltip_text(Some("Send (Enter)"));
     {
@@ -1678,7 +1678,7 @@ fn render_suggestions(
     hdr_label.set_hexpand(true);
     hdr.append(&hdr_label);
 
-    let dismiss = gtk::Button::from_icon_name("window-close-symbolic");
+    let dismiss = gtk::Button::from_icon_name("lc-window-close-symbolic");
     dismiss.add_css_class("lc-copy-btn");
     dismiss.set_tooltip_text(Some("Dismiss suggestions"));
     {

@@ -42,7 +42,7 @@ pub fn present(state: &Rc<UiState>) {
 
     // ---- header ---------------------------------------------------------
     let header = gtk::HeaderBar::new();
-    let back = gtk::Button::from_icon_name("go-previous-symbolic");
+    let back = gtk::Button::from_icon_name("lc-go-previous-symbolic");
     back.add_css_class("lc-icon-btn");
     back.add_css_class("flat");
     back.set_tooltip_text(Some("Back"));
@@ -56,7 +56,7 @@ pub fn present(state: &Rc<UiState>) {
     title.add_css_class("lc-providers-title");
     header.set_title_widget(Some(&title));
 
-    let help = gtk::Button::from_icon_name("help-about-symbolic");
+    let help = gtk::Button::from_icon_name("lc-help-about-symbolic");
     help.add_css_class("lc-outline-circle");
     help.set_tooltip_text(Some("About providers"));
     {
@@ -82,7 +82,7 @@ pub fn present(state: &Rc<UiState>) {
     }
     header.pack_end(&help);
 
-    let add = gtk::Button::from_icon_name("list-add-symbolic");
+    let add = gtk::Button::from_icon_name("lc-list-add-symbolic");
     add.add_css_class("lc-outline-circle");
     add.set_tooltip_text(Some("Add provider"));
     header.pack_end(&add);
@@ -103,7 +103,7 @@ pub fn present(state: &Rc<UiState>) {
     robot.add_css_class("lc-provider-tile");
     robot.add_css_class("lc-tile-lg");
     robot.add_css_class("local");
-    let robot_icon = gtk::Image::from_icon_name("applications-science-symbolic");
+    let robot_icon = gtk::Image::from_icon_name("lc-applications-science-symbolic");
     robot_icon.set_pixel_size(20);
     robot.append(&robot_icon);
     banner.append(&robot);
@@ -164,7 +164,7 @@ pub fn present(state: &Rc<UiState>) {
                 tile.add_css_class("lc-provider-tile");
                 tile.add_css_class("lc-tile-lg");
                 tile.set_halign(gtk::Align::Center);
-                let icon = gtk::Image::from_icon_name("applications-science-symbolic");
+                let icon = gtk::Image::from_icon_name("lc-applications-science-symbolic");
                 icon.set_pixel_size(20);
                 tile.append(&icon);
                 empty.append(&tile);
@@ -286,7 +286,7 @@ fn provider_card(
     card.append(&badge);
 
     // Sparkle / chart: test the endpoint without leaving the screen.
-    let test = gtk::Button::from_icon_name("starred-symbolic");
+    let test = gtk::Button::from_icon_name("lc-starred-symbolic");
     test.add_css_class("lc-icon-btn");
     test.add_css_class("flat");
     test.set_tooltip_text(Some("Test this endpoint"));
@@ -300,7 +300,7 @@ fn provider_card(
 
     // Overflow: edit or delete the card.
     let menu = gtk::MenuButton::new();
-    menu.set_icon_name("view-more-symbolic");
+    menu.set_icon_name("lc-view-more-symbolic");
     menu.add_css_class("lc-icon-btn");
     menu.add_css_class("flat");
     menu.set_tooltip_text(Some("More actions"));
@@ -519,12 +519,12 @@ impl Form {
             let label = gtk::Label::new(Some(short_provider_label(kind)));
             row.append(&label);
             let needs_key = kind != ProviderKind::Ollama;
-            let lock = gtk::Image::from_icon_name("changes-prevent-symbolic");
+            let lock = gtk::Image::from_icon_name("lc-changes-prevent-symbolic");
             lock.set_pixel_size(12);
             lock.set_visible(needs_key);
             lock.add_css_class("lc-chip-lock");
             row.append(&lock);
-            let check = gtk::Image::from_icon_name("object-select-symbolic");
+            let check = gtk::Image::from_icon_name("lc-object-select-symbolic");
             check.set_pixel_size(13);
             check.set_visible(false);
             check.add_css_class("lc-chip-check");
@@ -611,7 +611,7 @@ impl Form {
         load_models.add_css_class("lc-accent-outline");
         let load_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         load_row.set_valign(gtk::Align::Center);
-        let cloud = gtk::Image::from_icon_name("folder-download-symbolic");
+        let cloud = gtk::Image::from_icon_name("lc-folder-download-symbolic");
         cloud.set_pixel_size(14);
         load_row.append(&cloud);
         let load_text = gtk::Label::new(Some("Load models"));
@@ -840,7 +840,7 @@ impl Form {
         }
         row.append(&entry);
 
-        let paste = gtk::Button::from_icon_name("edit-paste-symbolic");
+        let paste = gtk::Button::from_icon_name("lc-edit-paste-symbolic");
         paste.add_css_class("lc-icon-btn");
         paste.add_css_class("flat");
         paste.set_tooltip_text(Some("Paste from clipboard"));
@@ -850,7 +850,7 @@ impl Form {
         }
         row.append(&paste);
 
-        let eye = gtk::Button::from_icon_name("view-reveal-symbolic");
+        let eye = gtk::Button::from_icon_name("lc-view-reveal-symbolic");
         eye.add_css_class("lc-icon-btn");
         eye.add_css_class("flat");
         eye.set_tooltip_text(Some("Show or hide the key"));
@@ -862,15 +862,15 @@ impl Form {
                 shown.set(visible);
                 entry.set_visibility(visible);
                 button.set_icon_name(if visible {
-                    "view-conceal-symbolic"
+                    "lc-view-conceal-symbolic"
                 } else {
-                    "view-reveal-symbolic"
+                    "lc-view-reveal-symbolic"
                 });
             });
         }
         row.append(&eye);
 
-        let remove = gtk::Button::from_icon_name("user-trash-symbolic");
+        let remove = gtk::Button::from_icon_name("lc-user-trash-symbolic");
         remove.add_css_class("lc-icon-btn");
         remove.add_css_class("flat");
         remove.set_tooltip_text(Some("Remove this key"));
@@ -991,7 +991,7 @@ fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<
     add_escape(&window);
 
     let header = gtk::HeaderBar::new();
-    let back = gtk::Button::from_icon_name("go-previous-symbolic");
+    let back = gtk::Button::from_icon_name("lc-go-previous-symbolic");
     back.add_css_class("lc-icon-btn");
     back.add_css_class("flat");
     back.set_tooltip_text(Some("Back"));
@@ -1056,7 +1056,7 @@ fn present_form(state: &Rc<UiState>, editing: Option<ModelConfig>, on_saved: Rc<
     let apply_row = gtk::Box::new(gtk::Orientation::Horizontal, 7);
     apply_row.set_valign(gtk::Align::Center);
     apply_row.set_halign(gtk::Align::Center);
-    let apply_check = gtk::Image::from_icon_name("object-select-symbolic");
+    let apply_check = gtk::Image::from_icon_name("lc-object-select-symbolic");
     apply_check.set_pixel_size(15);
     apply_row.append(&apply_check);
     let apply_text = gtk::Label::new(Some(if is_edit { "Save changes" } else { "Add provider" }));

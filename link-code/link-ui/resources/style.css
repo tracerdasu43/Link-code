@@ -1,40 +1,129 @@
 /* ==========================================================================
-   Link Code — warm charcoal + salmon design system
+   Link Code — warm charcoal + salmon design system (v2)
    --------------------------------------------------------------------------
-   GTK's CSS dialect has no custom properties, so the published palette is
-   mapped to named colours here and referenced everywhere with @lc_*.
-   Radii: cards 16 · composer 28 · chips/buttons 999 or 12 · tiles 12
+   GTK's CSS dialect has no custom properties, so the approved v2 palette is
+   mapped to named colours here and referenced everywhere below with @lc_*.
+   No hex value lives outside this token block.
+   Radii: window 12 · dialogs 14 · cards 10 · buttons/inputs 7-9 · pills 99
    ========================================================================== */
 
-@define-color lc_bg            #252524;
-@define-color lc_sidebar       #2a2928;
-@define-color lc_surface       #2e2d2b;
-@define-color lc_surface2      #353331;
-@define-color lc_border        rgba(255, 255, 255, 0.06);
-@define-color lc_border_strong rgba(255, 255, 255, 0.12);
-@define-color lc_text          #ede8e2;
-@define-color lc_muted         #9b948c;
-@define-color lc_muted2        #6f6963;
-@define-color lc_accent        #e8927c;
-@define-color lc_accent_fill   #e8957f;
-@define-color lc_accent_tint   rgba(232, 146, 124, 0.14);
-@define-color lc_accent_border rgba(232, 146, 124, 0.75);
-@define-color lc_ok            #6fbf73;
-@define-color lc_err           #e5534b;
-@define-color lc_info          #4a9fe0;
+/* --- core palette (v2 spec) --- */
+@define-color lc_bg       #13110f;   /* window / editor background        */
+@define-color lc_panel    #191614;   /* title bar, rail, sidebar, agent   */
+@define-color lc_surf     #201d1a;   /* modals, inputs, chips, composer   */
+@define-color lc_raise    #292522;   /* hover fills, switch off, tiles    */
+@define-color lc_hov      #312c29;   /* pressed / strong hover            */
+@define-color lc_line     rgba(255, 236, 220, 0.07);
+@define-color lc_line2    rgba(255, 236, 220, 0.13);
+@define-color lc_text     #eee8e2;
+@define-color lc_mute     #9a918a;
+@define-color lc_faint    #69625c;
+@define-color lc_acc      #f2905f;
+@define-color lc_acc2     #ffb184;
+@define-color lc_soft     rgba(242, 144, 95, 0.13);
+@define-color lc_accl     rgba(242, 144, 95, 0.38);
+@define-color lc_ok       #7fcf9a;
+@define-color lc_ondark   #1b0e07;
 
-/* Legacy aliases used across the app — all remapped to the new palette. */
-@define-color lc_panel         #2a2928;
-@define-color lc_card          #2e2d2b;
-@define-color lc_hover         #353331;
-@define-color lc_accent_dim    #b97262;
-@define-color lc_text_dim      #9b948c;
-@define-color lc_text_disabled #6f6963;
-@define-color lc_green         #6fbf73;
-@define-color lc_red           #e5534b;
-@define-color lc_amber         #d6a562;
-@define-color lc_blue          #4a9fe0;
-@define-color lc_dark_text     #2a1a15;
+/* --- status + syntax hues --- */
+@define-color lc_err    #e5766b;
+@define-color lc_warn   #e0b070;
+@define-color lc_info   #6fb0e0;
+@define-color lc_syn_blue   #6cb6ff;
+@define-color lc_syn_gold   #d9b45b;
+@define-color lc_syn_teal   #4fbfa8;
+@define-color lc_syn_amber  #e5c07b;
+@define-color lc_syn_violet #b48ce0;
+@define-color lc_syn_sky    #7fb3e8;
+@define-color lc_syn_tan    #b0a08e;
+@define-color lc_folder     #b99a72;
+@define-color lc_diff_add   #b7e6bb;
+@define-color lc_diff_del   #f0b3af;
+@define-color lc_p_anthropic #d9a066;
+@define-color lc_p_gemini    #6cb6ff;
+@define-color lc_p_ollama    #b0a08e;
+@define-color lc_p_openai    #7fcf9a;
+
+/* --- translucent surfaces, tints and scrims --- */
+@define-color lc_ok_tint     rgba(127, 207, 154, 0.14);
+@define-color lc_ok_border   rgba(127, 207, 154, 0.50);
+@define-color lc_err_tint    rgba(229, 118, 107, 0.14);
+@define-color lc_err_border  rgba(229, 118, 107, 0.50);
+@define-color lc_add_tint    rgba(127, 207, 154, 0.12);
+@define-color lc_del_tint    rgba(229, 118, 107, 0.12);
+@define-color lc_warn_border rgba(224, 176, 112, 0.50);
+@define-color lc_info_border rgba(111, 176, 224, 0.50);
+@define-color lc_float      rgba(41, 37, 34, 0.92);
+@define-color lc_float_soft rgba(32, 29, 26, 0.86);
+@define-color lc_shadow     rgba(0, 0, 0, 0.45);
+@define-color lc_scrim      rgba(8, 6, 5, 0.62);
+@define-color lc_hl         rgba(255, 236, 220, 0.03);
+
+/* --- legacy aliases (kept so older class names resolve to the v2 palette) --- */
+@define-color lc_sidebar       #191614;
+@define-color lc_surface       #201d1a;
+@define-color lc_surface2      #292522;
+@define-color lc_border        rgba(255, 236, 220, 0.07);
+@define-color lc_border_strong rgba(255, 236, 220, 0.13);
+@define-color lc_muted         #9a918a;
+@define-color lc_muted2        #69625c;
+@define-color lc_accent        #f2905f;
+@define-color lc_accent_fill   #ffb184;
+@define-color lc_accent_tint   rgba(242, 144, 95, 0.13);
+@define-color lc_accent_border rgba(242, 144, 95, 0.38);
+@define-color lc_accent_dim    #d3763f;
+@define-color lc_text_dim      #9a918a;
+@define-color lc_text_disabled #69625c;
+@define-color lc_green         #7fcf9a;
+@define-color lc_red           #e5766b;
+@define-color lc_amber         #e0b070;
+@define-color lc_blue          #6fb0e0;
+@define-color lc_card          #201d1a;
+@define-color lc_hover         #292522;
+@define-color lc_dark_text     #1b0e07;
+
+/* --- libadwaita named colours, remapped to the palette so stock widgets inherit it --- */
+@define-color accent_color            #f2905f;
+@define-color accent_bg_color         #f2905f;
+@define-color accent_fg_color         #1b0e07;
+@define-color destructive_color       #e5766b;
+@define-color destructive_bg_color    #e5766b;
+@define-color destructive_fg_color    #1b0e07;
+@define-color success_color           #7fcf9a;
+@define-color success_bg_color        #7fcf9a;
+@define-color success_fg_color        #1b0e07;
+@define-color warning_color           #e0b070;
+@define-color warning_bg_color        #e0b070;
+@define-color warning_fg_color        #1b0e07;
+@define-color error_color             #e5766b;
+@define-color error_bg_color          #e5766b;
+@define-color error_fg_color          #1b0e07;
+@define-color window_bg_color         #13110f;
+@define-color window_fg_color         #eee8e2;
+@define-color view_bg_color           #13110f;
+@define-color view_fg_color           #eee8e2;
+@define-color headerbar_bg_color      #191614;
+@define-color headerbar_fg_color      #eee8e2;
+@define-color headerbar_border_color  rgba(255, 236, 220, 0.07);
+@define-color headerbar_backdrop_color #191614;
+@define-color headerbar_shade_color   rgba(0, 0, 0, 0.36);
+@define-color sidebar_bg_color        #191614;
+@define-color sidebar_fg_color        #eee8e2;
+@define-color sidebar_backdrop_color  #191614;
+@define-color sidebar_shade_color     rgba(0, 0, 0, 0.24);
+@define-color secondary_sidebar_bg_color #191614;
+@define-color secondary_sidebar_fg_color #eee8e2;
+@define-color secondary_sidebar_backdrop_color #191614;
+@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.24);
+@define-color card_bg_color           #201d1a;
+@define-color card_fg_color           #eee8e2;
+@define-color card_shade_color        rgba(0, 0, 0, 0.24);
+@define-color dialog_bg_color         #201d1a;
+@define-color dialog_fg_color         #eee8e2;
+@define-color popover_bg_color        #201d1a;
+@define-color popover_fg_color        #eee8e2;
+@define-color shade_color             rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(255, 236, 220, 0.13);
 
 /* ------------------------------------------------------------------ base */
 *:focus {
@@ -46,17 +135,17 @@
 window, .lc-root {
   background-color: @lc_bg;
   color: @lc_text;
-  font-family: "Inter", "Roboto", "Cantarell", sans-serif;
-  font-size: 11px;
+  font-family: "Inter Tight", system-ui, Cantarell, sans-serif;
+  font-size: 12.5px;
 }
 
 label { color: @lc_text; }
-.lc-title    { font-family: "Inter", sans-serif; font-size: 11px; font-weight: 700; }
-.lc-heading  { font-family: "Inter", sans-serif; font-size: 12.5px; font-weight: 600; }
-.lc-section  { font-family: "Inter", sans-serif; font-size: 10px; font-weight: 600;
-               letter-spacing: 0.08em; color: @lc_muted; }
+.lc-title    { font-family: "Inter Tight", system-ui, Cantarell, sans-serif; font-size: 12.5px; font-weight: 600; }
+.lc-heading  { font-family: "Inter Tight", system-ui, Cantarell, sans-serif; font-size: 14px; font-weight: 600; }
+.lc-section  { font-family: "Inter Tight", system-ui, Cantarell, sans-serif; font-size: 11px; font-weight: 600;
+               letter-spacing: 0.045em; color: @lc_faint; }
 .lc-mono, .lc-code, textview.lc-code text, .lc-path, .lc-num {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
 }
 .lc-path     { font-size: 10.5px; color: @lc_muted; }
 .lc-dim      { color: @lc_muted; }
@@ -109,7 +198,7 @@ label { color: @lc_text; }
 .lc-icon-btn.flat { background: transparent; border-color: transparent; color: @lc_muted; }
 .lc-icon-btn.flat:hover { background-color: @lc_surface2; color: @lc_text; }
 .lc-icon-btn.floating {
-  background-color: rgba(46, 45, 43, 0.86);
+  background-color: @lc_float_soft;
   border: 1px solid @lc_border_strong;
 }
 .lc-icon-btn.outline-accent {
@@ -117,8 +206,8 @@ label { color: @lc_text; }
   border: 1px solid @lc_accent_border;
   color: @lc_accent;
 }
-.lc-icon-btn.outline-accent:hover { background-color: rgba(232, 146, 124, 0.24); }
-.lc-icon-btn.danger { color: @lc_err; border-color: rgba(229, 83, 75, 0.5); }
+.lc-icon-btn.outline-accent:hover { background-color: @lc_accl; }
+.lc-icon-btn.danger { color: @lc_err; border-color: @lc_err_border; }
 
 /* Round solid accent "+" button. */
 button.lc-plus {
@@ -216,12 +305,12 @@ button.lc-plus image { color: @lc_dark_text; }
 }
 .lc-run-btn {
   min-width: 34px; min-height: 34px; padding: 0;
-  background-color: rgba(111, 191, 115, 0.16);
-  border: 1px solid rgba(111, 191, 115, 0.5);
+  background-color: @lc_ok_tint;
+  border: 1px solid @lc_ok_border;
   border-radius: 999px;
   color: @lc_ok;
 }
-.lc-run-btn:hover { background-color: rgba(111, 191, 115, 0.28); }
+.lc-run-btn:hover { background-color: @lc_ok_tint; }
 button.lc-pill-btn {
   background-color: @lc_surface2;
   border: 1px solid @lc_border;
@@ -233,7 +322,7 @@ button.lc-pill-btn {
   font-weight: 500;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
-button.lc-pill-btn:hover { border-color: @lc_border_strong; background-color: #3b3937; }
+button.lc-pill-btn:hover { border-color: @lc_border_strong; background-color: @lc_hov; }
 
 /* Section heading rows -------------------------------------------------- */
 .lc-side-section { padding: 12px 12px 4px 12px; }
@@ -282,7 +371,7 @@ button.lc-ide-pill {
   font-size: 10px; font-weight: 700;
   letter-spacing: 0.05em;
 }
-button.lc-ide-pill:hover { background-color: rgba(232, 146, 124, 0.24); }
+button.lc-ide-pill:hover { background-color: @lc_accl; }
 button.lc-ide-pill:checked { background-color: @lc_accent; color: @lc_dark_text; }
 
 /* File rows ------------------------------------------------------------- */
@@ -298,7 +387,7 @@ button.lc-ide-pill:checked { background-color: @lc_accent; color: @lc_dark_text;
 .lc-file-row:hover { background-color: @lc_surface2; }
 .lc-file-row.file-selected {
   background-color: @lc_accent_tint;
-  border-color: rgba(232, 146, 124, 0.4);
+  border-color: @lc_accl;
 }
 .lc-file-row.file-selected label { color: @lc_accent; }
 .lc-file-row label { font-size: 11px; }
@@ -309,25 +398,25 @@ button.lc-ide-pill:checked { background-color: @lc_accent; color: @lc_dark_text;
 .lc-folder-arrow:hover { color: @lc_text; }
 
 /* File-type glyphs (colour coded). */
-.lc-ftype { font-family: "JetBrains Mono", monospace; font-size: 9.5px;
+.lc-ftype { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 9.5px;
   font-weight: 700; min-width: 18px; }
-.lc-ftype-md      { color: #6cb6ff; }
-.lc-ftype-json    { color: #d9b45b; }
-.lc-ftype-gradle  { color: #4fbfa8; }
-.lc-ftype-git     { color: #e8927c; }
-.lc-ftype-js      { color: #e5c07b; }
-.lc-ftype-html    { color: #e8927c; }
-.lc-ftype-css     { color: #6cb6ff; }
-.lc-ftype-kt      { color: #b48ce0; }
-.lc-ftype-py      { color: #7fb3e8; }
-.lc-ftype-rs      { color: #e8927c; }
-.lc-ftype-toml    { color: #b0a08e; }
-.lc-ftype-img     { color: #b48ce0; }
+.lc-ftype-md      { color: @lc_syn_blue; }
+.lc-ftype-json    { color: @lc_syn_gold; }
+.lc-ftype-gradle  { color: @lc_syn_teal; }
+.lc-ftype-git     { color: @lc_accent; }
+.lc-ftype-js      { color: @lc_syn_amber; }
+.lc-ftype-html    { color: @lc_accent; }
+.lc-ftype-css     { color: @lc_syn_blue; }
+.lc-ftype-kt      { color: @lc_syn_violet; }
+.lc-ftype-py      { color: @lc_syn_sky; }
+.lc-ftype-rs      { color: @lc_accent; }
+.lc-ftype-toml    { color: @lc_syn_tan; }
+.lc-ftype-img     { color: @lc_syn_violet; }
 .lc-ftype-default { color: @lc_muted; }
-.lc-folder        { color: #b99a72; }
-.lc-folder-special { color: #e8927c; }
-.lc-folder-blue   { color: #6cb6ff; }
-.lc-folder-teal   { color: #4fbfa8; }
+.lc-folder        { color: @lc_folder; }
+.lc-folder-special { color: @lc_accent; }
+.lc-folder-blue   { color: @lc_syn_blue; }
+.lc-folder-teal   { color: @lc_syn_teal; }
 
 /* Watermark behind the file list. */
 .lc-watermark { color: @lc_text; opacity: 0.05; }
@@ -366,7 +455,7 @@ button.lc-jump-latest {
   border-radius: 999px;
   padding: 4px 12px;
   color: @lc_accent;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 10px @lc_shadow;
 }
 button.lc-jump-latest:hover { background-color: @lc_accent_tint; }
 button.lc-jump-latest image { color: @lc_accent; }
@@ -380,8 +469,8 @@ button.lc-jump-latest image { color: @lc_accent; }
 }
 .lc-block-system { padding: 2px 4px; color: @lc_muted2; font-size: 9.5px; }
 .lc-block-error {
-  background-color: rgba(229, 83, 75, 0.10);
-  border: 1px solid rgba(229, 83, 75, 0.45);
+  background-color: @lc_err_tint;
+  border: 1px solid @lc_err_border;
   border-radius: 11px; padding: 8px 10px;
 }
 .lc-block-plan { border: 1px solid @lc_border; border-radius: 12px; padding: 10px; }
@@ -400,7 +489,7 @@ button.lc-jump-latest image { color: @lc_accent; }
 .lc-copy-btn:hover { background-color: @lc_surface2; color: @lc_text; }
 /* Confirmation flash after a copy. */
 .lc-copy-btn.lc-copied {
-  background-color: rgba(102, 187, 126, 0.16);
+  background-color: @lc_ok_tint;
   color: @lc_ok;
 }
 
@@ -408,7 +497,7 @@ button.lc-jump-latest image { color: @lc_accent; }
 
 .lc-badge {
   background-color: @lc_surface2; border: 1px solid @lc_border; border-radius: 999px;
-  padding: 1px 8px; font-family: "JetBrains Mono", monospace;
+  padding: 1px 8px; font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 9.5px; color: @lc_muted;
 }
 .lc-badge-accent { color: @lc_accent; border-color: @lc_accent_border;
@@ -419,7 +508,7 @@ button.lc-jump-latest image { color: @lc_accent; }
   background-color: @lc_surface2;
   border-radius: 6px;
   padding: 1px 6px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 0.92em;
   color: @lc_text;
 }
@@ -429,9 +518,9 @@ button.lc-jump-latest image { color: @lc_accent; }
   padding: 2px 10px; font-size: 10px;
 }
 .lc-chip-pending { color: @lc_muted; }
-.lc-chip-running { color: @lc_amber; border-color: rgba(214, 165, 98, 0.5); }
-.lc-chip-done    { color: @lc_ok; border-color: rgba(111, 191, 115, 0.5); }
-.lc-chip-failed  { color: @lc_err;   border-color: rgba(229, 83, 75, 0.5); }
+.lc-chip-running { color: @lc_amber; border-color: @lc_warn_border; }
+.lc-chip-done    { color: @lc_ok; border-color: @lc_ok_border; }
+.lc-chip-failed  { color: @lc_err;   border-color: @lc_err_border; }
 .lc-chip-denied  { color: @lc_muted2; }
 
 /* ------------------------------------------------ file-edit row (chat) */
@@ -443,8 +532,8 @@ button.lc-jump-latest image { color: @lc_accent; }
   min-height: 38px;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.lc-edit-row:hover { border-color: @lc_border_strong; background-color: #32302e; }
-.lc-edit-file { font-family: "JetBrains Mono", monospace; font-size: 11px;
+.lc-edit-row:hover { border-color: @lc_border_strong; background-color: @lc_hov; }
+.lc-edit-file { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 11px;
   color: @lc_text; }
 button.lc-edit-file-btn {
   background: transparent; border: none; padding: 0; min-height: 0;
@@ -454,18 +543,18 @@ button.lc-edit-file-btn:hover .lc-edit-file { color: @lc_accent; }
 .lc-edit-op { font-size: 10px; color: @lc_muted; }
 .lc-edit-op.lc-error { color: @lc_err; }
 .lc-add-pill {
-  background-color: rgba(111, 191, 115, 0.14);
+  background-color: @lc_ok_tint;
   border-radius: 999px; padding: 0 7px;
-  font-family: "JetBrains Mono", monospace; font-size: 9.5px;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 9.5px;
   color: @lc_ok;
 }
 .lc-del-pill {
-  background-color: rgba(229, 83, 75, 0.14);
+  background-color: @lc_err_tint;
   border-radius: 999px; padding: 0 7px;
-  font-family: "JetBrains Mono", monospace; font-size: 9.5px;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 9.5px;
   color: @lc_err;
 }
-.lc-edit-duration { font-family: "JetBrains Mono", monospace; font-size: 9.5px;
+.lc-edit-duration { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 9.5px;
   color: @lc_muted2; }
 .lc-edit-check { color: @lc_ok; font-size: 11px; }
 .lc-edit-chevron { color: @lc_muted2; font-size: 9.5px; }
@@ -484,8 +573,8 @@ button.lc-edit-chevron:hover { color: @lc_text; background-color: @lc_surface2; 
 }
 /* legacy chip classes kept for any older call sites */
 .lc-edit-glyph { color: @lc_accent; font-size: 10px; }
-.lc-edit-name { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: @lc_text; }
-.lc-edit-counts { font-size: 9.5px; font-family: "JetBrains Mono", monospace; }
+.lc-edit-name { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 10.5px; color: @lc_text; }
+.lc-edit-counts { font-size: 9.5px; font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; }
 
 /* ------------------------------------------------------ tool rows (chat) */
 .lc-tool-chip-root { margin-bottom: 2px; }
@@ -548,11 +637,11 @@ button.lc-edit-chevron:hover { color: @lc_text; background-color: @lc_surface2; 
 .lc-working-dot { color: @lc_accent; animation: lc-pulse 1.4s ease-in-out infinite; }
 
 /* ---------------------------------------------------------------- diffs */
-.lc-diff { font-family: "JetBrains Mono", monospace; font-size: 10px; }
+.lc-diff { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 10px; }
 .lc-diff-header { background-color: @lc_surface; border-bottom: 1px solid @lc_border;
   padding: 6px 10px; border-radius: 12px 12px 0 0; }
-.diff-added   { background-color: rgba(111, 191, 115, 0.12); color: #b7e6bb; }
-.diff-removed { background-color: rgba(229, 83, 75, 0.12); color: #f0b3af; }
+.diff-added   { background-color: @lc_add_tint; color: @lc_diff_add; }
+.diff-removed { background-color: @lc_del_tint; color: @lc_diff_del; }
 .diff-context { color: @lc_muted; }
 .lc-gutter { color: @lc_muted2; font-size: 9.5px; }
 .lc-add-count { color: @lc_ok; }
@@ -567,7 +656,7 @@ button.lc-edit-chevron:hover { color: @lc_text; background-color: @lc_surface2; 
   padding: 8px 10px;
 }
 .lc-agent-toggle, .lc-agent-tools > button {
-  background-color: rgba(46, 45, 43, 0.88);
+  background-color: @lc_float;
   border: 1px solid @lc_border_strong;
   border-radius: 999px;
   min-width: 32px; min-height: 32px;
@@ -578,7 +667,7 @@ button.lc-edit-chevron:hover { color: @lc_text; background-color: @lc_surface2; 
   background-color: @lc_surface2;
 }
 .lc-agent-tools {
-  background-color: rgba(46, 45, 43, 0.78);
+  background-color: @lc_float_soft;
   border: 1px solid @lc_border_strong;
   border-radius: 999px;
   padding: 2px;
@@ -718,7 +807,7 @@ button.lc-primary {
   font-weight: 600;
   transition: background-color 160ms ease;
 }
-button.lc-primary:hover { background-color: #f0a48f; }
+button.lc-primary:hover { background-color: @lc_acc2; }
 button.lc-primary:disabled { background-color: @lc_surface2; color: @lc_muted2;
   border-color: @lc_border; }
 button.lc-primary.wide { min-height: 42px; }
@@ -728,7 +817,7 @@ button.lc-ghost {
   padding: 4px 10px; min-height: 28px; font-size: 10.5px; color: @lc_text;
 }
 button.lc-ghost:hover { background-color: @lc_surface2; border-color: @lc_border_strong; }
-button.lc-danger { border-color: rgba(229, 83, 75, 0.5); color: @lc_err; }
+button.lc-danger { border-color: @lc_err_border; color: @lc_err; }
 
 button.lc-accent-outline {
   background-color: @lc_accent_tint;
@@ -740,7 +829,7 @@ button.lc-accent-outline {
   font-weight: 600;
   font-size: 11px;
 }
-button.lc-accent-outline:hover { background-color: rgba(232, 146, 124, 0.24); }
+button.lc-accent-outline:hover { background-color: @lc_accl; }
 
 entry.lc-input, textview.lc-input-text, spinbutton.lc-input, searchentry.lc-input {
   background-color: @lc_surface2; color: @lc_text;
@@ -787,7 +876,7 @@ popover.lc-popover button.lc-danger { color: @lc_err; }
 .lc-risk-high   { color: @lc_err; }
 
 /* Modal overlay: dim the world behind a real modal dialog. */
-window.lc-modal-dim { background-color: alpha(#000000, 0.62); }
+window.lc-modal-dim { background-color: @lc_scrim; }
 
 .lc-statusbar-fullauto { background-color: @lc_accent_tint; border-top-color: @lc_accent_border; }
 
@@ -812,7 +901,7 @@ window.lc-modal-dim { background-color: alpha(#000000, 0.62); }
 .lc-editor-body, .lc-editor-body text {
   background-color: @lc_bg;
   color: @lc_text;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 11px;
 }
 .lc-editor-body { padding: 8px 0; }
@@ -832,7 +921,7 @@ window.lc-modal-dim { background-color: alpha(#000000, 0.62); }
   padding: 0 10px;
 }
 .lc-editor-title { font-size: 11px; color: @lc_text; }
-.lc-editor-path { font-size: 10px; color: @lc_muted2; font-family: "JetBrains Mono", monospace; }
+.lc-editor-path { font-size: 10px; color: @lc_muted2; font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; }
 .lc-editor-tab {
   background: transparent; border: 1px solid transparent; border-radius: 9px;
   padding: 3px 9px; font-size: 10.5px; color: @lc_muted;
@@ -853,7 +942,7 @@ window.lc-modal-dim { background-color: alpha(#000000, 0.62); }
 .lc-terminal, .lc-terminal text {
   background-color: @lc_bg;
   color: @lc_text;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 10.5px;
 }
 .lc-terminal-bar {
@@ -865,7 +954,7 @@ window.lc-modal-dim { background-color: alpha(#000000, 0.62); }
 /* The working directory is metadata, not output: keep it visually apart. */
 .lc-terminal-bar .lc-terminal-path {
   color: @lc_accent;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 9.5px;
   font-weight: 500;
 }
@@ -924,13 +1013,13 @@ window.lc-dialog, .lc-dialog > contents {
   border: 1px solid @lc_border;
   border-radius: 12px;
   padding: 10px 12px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 10.5px;
   color: @lc_text;
 }
 .lc-code-block-header {
   color: @lc_muted2; font-size: 9.5px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
 }
 
 /* ==================================================== model selector */
@@ -989,17 +1078,17 @@ button.lc-provider-tab:checked {
   font-weight: 700;
   color: @lc_text;
 }
-.lc-model-icon.anthropic { color: #d9a066; }
-.lc-model-icon.gemini { color: #6cb6ff; }
-.lc-model-icon.ollama { color: #b0a08e; }
-.lc-model-icon.openai { color: #6fbf73; }
+.lc-model-icon.anthropic { color: @lc_p_anthropic; }
+.lc-model-icon.gemini { color: @lc_syn_blue; }
+.lc-model-icon.ollama { color: @lc_syn_tan; }
+.lc-model-icon.openai { color: @lc_p_openai; }
 .lc-model-card:hover { border-color: @lc_border_strong; background-color: @lc_surface2; }
 .lc-model-card.lc-model-card-selected {
   background-color: @lc_accent_tint;
   border: 1.5px solid @lc_accent_border;
 }
 .lc-model-name { font-size: 11.5px; font-weight: 700; color: @lc_text; }
-.lc-model-id { font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: @lc_muted2; }
+.lc-model-id { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 9.5px; color: @lc_muted2; }
 .lc-model-ctx { font-size: 9.5px; color: @lc_muted; }
 .lc-model-wrench { color: @lc_info; font-size: 10px; }
 .lc-model-radio {
@@ -1042,7 +1131,7 @@ button.lc-provider-tab:checked {
   border: 1.5px solid @lc_accent_border;
 }
 .lc-provider-name { font-size: 12px; font-weight: 700; color: @lc_text; }
-.lc-provider-model { font-family: "JetBrains Mono", monospace; font-size: 10px; color: @lc_muted; }
+.lc-provider-model { font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace; font-size: 10px; color: @lc_muted; }
 .lc-provider-model.lc-none { color: @lc_err; }
 
 .lc-status-badge {
@@ -1053,9 +1142,9 @@ button.lc-provider-tab:checked {
   font-size: 9.5px;
   font-weight: 600;
 }
-.lc-status-badge.hosted { color: @lc_ok; border-color: rgba(111, 191, 115, 0.5); }
+.lc-status-badge.hosted { color: @lc_ok; border-color: @lc_ok_border; }
 .lc-status-badge.own-key { color: @lc_accent; border-color: @lc_accent_border; }
-.lc-status-badge.local { color: @lc_info; border-color: rgba(74, 159, 224, 0.5); }
+.lc-status-badge.local { color: @lc_info; border-color: @lc_info_border; }
 
 /* Provider type chips in the add form. */
 button.lc-type-chip {
@@ -1075,9 +1164,9 @@ button.lc-type-chip:checked {
   border: 1.5px solid @lc_accent_border;
   color: @lc_accent;
 }
-button.lc-type-chip .anthropic { color: #d9a066; }
-button.lc-type-chip .gemini { color: #6cb6ff; }
-button.lc-type-chip .ollama { color: #b0a08e; }
+button.lc-type-chip .anthropic { color: @lc_p_anthropic; }
+button.lc-type-chip .gemini { color: @lc_syn_blue; }
+button.lc-type-chip .ollama { color: @lc_syn_tan; }
 button.lc-type-chip .openai { color: @lc_ok; }
 .lc-chip-check { color: @lc_accent; }
 .lc-chip-lock { color: @lc_muted2; }
@@ -1115,15 +1204,15 @@ button.lc-type-chip .openai { color: @lc_ok; }
   color: @lc_text;
 }
 .lc-provider-tile.lc-tile-lg { min-width: 44px; min-height: 44px; border-radius: 12px; }
-.lc-provider-tile.anthropic { color: #d9a066; }
-.lc-provider-tile.gemini { color: #6cb6ff; }
-.lc-provider-tile.ollama { color: #b0a08e; }
+.lc-provider-tile.anthropic { color: @lc_p_anthropic; }
+.lc-provider-tile.gemini { color: @lc_syn_blue; }
+.lc-provider-tile.ollama { color: @lc_syn_tan; }
 .lc-provider-tile.openai { color: @lc_ok; }
 .lc-provider-tile.local { color: @lc_info; }
 .lc-provider-tile label { color: @lc_text; font-size: 12.5px; font-weight: 700; }
-.lc-provider-tile.anthropic label { color: #d9a066; }
-.lc-provider-tile.gemini label { color: #6cb6ff; }
-.lc-provider-tile.ollama label { color: #b0a08e; }
+.lc-provider-tile.anthropic label { color: @lc_p_anthropic; }
+.lc-provider-tile.gemini label { color: @lc_syn_blue; }
+.lc-provider-tile.ollama label { color: @lc_syn_tan; }
 .lc-provider-tile.openai label { color: @lc_ok; }
 .lc-provider-tile.local label { color: @lc_info; }
 
@@ -1257,7 +1346,7 @@ button.lc-git-repo-selected:hover { background-color: @lc_accent_tint; }
 .lc-git-change:hover { background-color: @lc_surface; }
 .lc-git-change-glyph {
   color: @lc_accent;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   font-size: 10px;
   font-weight: 700;
 }

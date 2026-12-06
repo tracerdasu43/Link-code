@@ -428,10 +428,10 @@ fn draw_gutter(
 ) {
     // Paint the column background first: DrawingArea does not draw a theme
     // background on its own, and a transparent gutter would show scroll noise.
-    cr.set_source_rgba(42.0 / 255.0, 41.0 / 255.0, 40.0 / 255.0, 1.0);
+    cr.set_source_rgba(25.0 / 255.0, 22.0 / 255.0, 20.0 / 255.0, 1.0);
     cr.rectangle(0.0, 0.0, width as f64, height as f64);
     let _ = cr.fill();
-    cr.set_source_rgba(1.0, 1.0, 1.0, 0.06);
+    cr.set_source_rgba(1.0, 236.0 / 255.0, 220.0 / 255.0, 0.07);
     cr.rectangle((width - 1) as f64, 0.0, 1.0, height as f64);
     let _ = cr.fill();
 
@@ -476,17 +476,17 @@ fn draw_gutter(
             } else {
                 4.0
             };
-            cr.set_source_rgba(155.0 / 255.0, 148.0 / 255.0, 140.0 / 255.0, 1.0);
+            cr.set_source_rgba(105.0 / 255.0, 98.0 / 255.0, 92.0 / 255.0, 1.0);
             cr.move_to(x, top + (line_height as f64 + 8.0) / 2.0);
             let _ = cr.show_text(&number);
 
             if let Some(kind) = kinds.get(&line).copied() {
                 match kind {
                     DiffKind::Added => {
-                        cr.set_source_rgba(111.0 / 255.0, 191.0 / 255.0, 115.0 / 255.0, 1.0)
+                        cr.set_source_rgba(127.0 / 255.0, 207.0 / 255.0, 154.0 / 255.0, 1.0)
                     }
                     DiffKind::Removed => {
-                        cr.set_source_rgba(229.0 / 255.0, 83.0 / 255.0, 75.0 / 255.0, 1.0)
+                        cr.set_source_rgba(229.0 / 255.0, 118.0 / 255.0, 107.0 / 255.0, 1.0)
                     }
                 }
                 cr.rectangle(0.0, top, 3.0, line_height as f64);
@@ -737,7 +737,7 @@ fn open_path(state: &Rc<UiState>, path: &Path, allow_missing: bool) -> Option<Rc
     let tab_label = gtk::Label::new(Some(&name));
     tab_label.add_css_class("lc-tiny");
     tab_child.append(&tab_label);
-    let close = gtk::Button::from_icon_name("window-close-symbolic");
+    let close = gtk::Button::from_icon_name("lc-window-close-symbolic");
     close.add_css_class("lc-header-button");
     close.set_has_frame(false);
     tab_child.append(&close);
@@ -767,16 +767,16 @@ fn ensure_diff_tags(buffer: &gtk::TextBuffer) {
     let table = buffer.tag_table();
     if table.lookup("ai-new").is_none() {
         if let Some(tag) = buffer.create_tag(Some("ai-new"), &[]) {
-            tag.set_background(Some("rgba(46,160,67,0.22)"));
+            tag.set_background(Some("rgba(127,207,154,0.22)"));
             tag.set_background_full_height(true);
-            tag.set_paragraph_background(Some("rgba(46,160,67,0.10)"));
+            tag.set_paragraph_background(Some("rgba(127,207,154,0.10)"));
         }
     }
     if table.lookup("ai-old").is_none() {
         if let Some(tag) = buffer.create_tag(Some("ai-old"), &[]) {
-            tag.set_background(Some("rgba(248,81,73,0.22)"));
+            tag.set_background(Some("rgba(229,118,107,0.22)"));
             tag.set_background_full_height(true);
-            tag.set_paragraph_background(Some("rgba(248,81,73,0.10)"));
+            tag.set_paragraph_background(Some("rgba(229,118,107,0.10)"));
             tag.set_strikethrough(true);
         }
     }
@@ -1728,7 +1728,7 @@ pub fn open_code_preview(state: &Rc<UiState>, tab_key: &str, label: &str, code: 
     let tab_lbl = gtk::Label::new(Some(label));
     tab_lbl.add_css_class("lc-tiny");
     tab_child.append(&tab_lbl);
-    let close = gtk::Button::from_icon_name("window-close-symbolic");
+    let close = gtk::Button::from_icon_name("lc-window-close-symbolic");
     close.add_css_class("lc-header-button");
     close.set_has_frame(false);
     tab_child.append(&close);

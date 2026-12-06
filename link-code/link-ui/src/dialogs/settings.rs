@@ -137,7 +137,7 @@ fn entry(
 // ---------------------------------------------------------------------------
 
 fn general_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("General", "preferences-system-symbolic");
+    let page = page("General", "lc-preferences-system-symbolic");
     let basics = group("Workspace");
 
     {
@@ -203,7 +203,7 @@ fn general_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn appearance_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Appearance", "applications-graphics-symbolic");
+    let page = page("Appearance", "lc-applications-graphics-symbolic");
     let text = group("Editor text");
 
     {
@@ -285,7 +285,7 @@ fn appearance_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn agent_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Agent", "utilities-terminal-symbolic");
+    let page = page("Agent", "lc-utilities-terminal-symbolic");
     let modes: Vec<&str> = PermissionMode::ALL.iter().map(|mode| mode.label()).collect();
     let default_mode = state.config.borrow().agent.default_mode;
     let selected = PermissionMode::ALL
@@ -439,7 +439,7 @@ fn agent_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn editor_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Editor", "accessories-text-editor-symbolic");
+    let page = page("Editor", "lc-accessories-text-editor-symbolic");
     let text = group("Text");
 
     let add_switch = |group: &adw::PreferencesGroup,
@@ -531,7 +531,7 @@ fn editor_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn terminal_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Terminal", "utilities-terminal-symbolic");
+    let page = page("Terminal", "lc-utilities-terminal-symbolic");
     let group = group("Shell");
 
     {
@@ -596,7 +596,7 @@ fn terminal_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn proxy_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Proxy", "network-workgroup-symbolic");
+    let page = page("Proxy", "lc-network-workgroup-symbolic");
     let server = group("Proxy server");
     server.set_description(Some(
         "Every outbound request \u{2014} model calls, endpoint discovery and web tools \u{2014} goes \
@@ -683,7 +683,7 @@ fn proxy_page(state: &Rc<UiState>) -> adw::PreferencesPage {
 }
 
 fn permissions_page(state: &Rc<UiState>) -> adw::PreferencesPage {
-    let page = page("Permissions", "security-high-symbolic");
+    let page = page("Permissions", "lc-security-high-symbolic");
     let allow = group("Always allow");
     allow.set_description(Some(
         "Patterns such as `bash:cargo test*`. One per line \u{2014} saved in .link/settings.json.",

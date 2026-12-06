@@ -266,7 +266,7 @@ fn model_card(
     name.set_ellipsize(gtk::pango::EllipsizeMode::End);
     name_row.append(&name);
     if model.capabilities.tools {
-        let wrench = gtk::Image::from_icon_name("applications-engineering-symbolic");
+        let wrench = gtk::Image::from_icon_name("lc-applications-engineering-symbolic");
         wrench.add_css_class("lc-model-wrench");
         wrench.set_pixel_size(12);
         wrench.set_tooltip_text(Some("Tool calling"));
