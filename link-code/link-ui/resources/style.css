@@ -937,14 +937,45 @@ window.lc-modal-dim { background-color: @lc_scrim; }
 .lc-treeview row:selected { background-color: @lc_accent_tint; }
 .lc-treeview row:hover { background-color: @lc_surface2; }
 
-.lc-tabstrip { background-color: @lc_sidebar; border-bottom: 1px solid @lc_border; }
-.lc-tab {
-  background: transparent; border: none; border-bottom: 2px solid transparent;
-  border-radius: 0; padding: 6px 10px; font-size: 10.5px; color: @lc_muted;
+/* Editor tab strip: 32px, same treatment as the terminal tabs below. */
+.lc-tabstrip {
+  background-color: @lc_panel;
+  border-bottom: 1px solid @lc_line;
+  min-height: 32px;
+  padding: 0 6px;
 }
-.lc-tab:hover { background-color: @lc_surface2; color: @lc_text; }
-.lc-tab:checked { color: @lc_text; border-bottom-color: @lc_accent; }
-.tab-dirty { color: @lc_accent; }
+.lc-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 4px 10px;
+  min-height: 0;
+  color: @lc_mute;
+  font-size: 11px;
+  font-weight: 500;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.lc-tab:hover { background-color: @lc_raise; color: @lc_text; }
+.lc-tab:checked { color: @lc_text; border-bottom-color: @lc_acc; }
+.lc-tab label { color: inherit; }
+/* Accent dot shown while a file has unsaved changes. */
+.lc-tab .lc-tab-dot { color: @lc_acc; font-size: 9px; opacity: 0; transition: opacity 140ms ease; }
+button.lc-tab.lc-tab-dirty .lc-tab-dot { opacity: 1; }
+/* Close button, revealed on tab hover (and always on the active tab). */
+button.lc-tab-close {
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  min-width: 16px; min-height: 16px;
+  padding: 0;
+  color: @lc_mute;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.lc-tab:hover button.lc-tab-close,
+.lc-tab:checked button.lc-tab-close { opacity: 1; }
+button.lc-tab-close:hover { background-color: @lc_hov; color: @lc_text; }
 
 /* ================================================================ editor */
 .lc-editor-scroll { background-color: @lc_bg; }
@@ -955,7 +986,7 @@ window.lc-modal-dim { background-color: @lc_scrim; }
   font-size: 11px;
 }
 .lc-editor-body { padding: 8px 0; }
-.lc-editor-body text selection { background-color: @lc_accent_tint; }
+.lc-editor-body text selection { background-color: @lc_accent_tint; color: @lc_text; }
 .lc-editor-body text cursor { color: @lc_accent; }
 .lc-editor-gutter { background-color: @lc_sidebar; }
 .lc-diff-bar {

@@ -407,7 +407,44 @@ fn wire_editor(file: &Rc<OpenFile>) {
             }
         });
     }
+    // Current-line highlight: a soft paragraph background on the caret's line.
+    // Created here so that `ai-new`/`ai-old` (created later for a review) keep
+    // priority on changed lines.
+    {
+        let buffer = file.text.buffer();
+        if buffer.tag_table().lookup("current-line").is_none() {
+            if let Some(tag) = buffer.create_tag(Some("current-line"), &[]) {
+                tag.set_paragraph_background(Some("rgba(255,236,220,0.03)"));
+            }
+        }
+        let weak = Rc::downgrade(file);
+        file.text
+            .buffer()
+            .connect_notify_local(Some("cursor-position"), move |_, _| {
+                if let Some(file) = weak.upgrade() {
+                    apply_current_line(&file);
+                }
+            });
+        apply_current_line(file);
+    }
     file.gutter.set_size_request(gutter_width(&file.text.buffer()), -1);
+}
+
+/// Move the soft current-line paragraph background to the caret's line.
+fn apply_current_line(file: &OpenFile) {
+    let buffer = file.text.buffer();
+    let start = buffer.start_iter();
+    let end = buffer.end_iter();
+    buffer.remove_tag_by_name("current-line", &start, &end);
+    let insert = buffer.iter_at_mark(&buffer.get_insert());
+    // Anchor on the line start so a caret at the very end of the buffer (where
+    // `set_text` leaves it) still highlights the whole line.
+    let line_start = buffer.iter_at_line(insert.line()).unwrap_or(insert);
+    let mut line_end = line_start;
+    if !line_end.forward_line() {
+        line_end = end;
+    }
+    buffer.apply_tag_by_name("current-line", &line_start, &line_end);
 }
 
 fn set_wrap_mode(file: &OpenFile, on: bool) {
@@ -612,12 +649,10 @@ fn open_path(state: &Rc<UiState>, path: &Path, allow_missing: bool) -> Option<Rc
     page_header.set_margin_end(6);
     page_header.set_margin_top(3);
     page_header.set_margin_bottom(3);
-    page_header.add_css_class("lc-tabstrip");
+    page_header.add_css_class("lc-editor-header");
     let relative = state.relative_to_workspace(&canonical);
     let path_label = gtk::Label::new(Some(&relative));
-    path_label.add_css_class("lc-mono");
-    path_label.add_css_class("lc-tiny");
-    path_label.add_css_class("lc-dim");
+    path_label.add_css_class("lc-editor-path");
     path_label.set_xalign(0.0);
     page_header.append(&path_label);
     let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -710,12 +745,7 @@ fn open_path(state: &Rc<UiState>, path: &Path, allow_missing: bool) -> Option<Rc
                 }
                 if !file.dirty.get() {
                     file.dirty.set(true);
-                    let name = file
-                        .path
-                        .file_name()
-                        .map(|name| name.to_string_lossy().to_string())
-                        .unwrap_or_else(|| "file".to_string());
-                    file.tab.set_label(&format!("\u{25cf} {name}"));
+                    mark_tab_dirty(&file);
                 }
             }
         });
@@ -733,12 +763,14 @@ fn open_path(state: &Rc<UiState>, path: &Path, allow_missing: bool) -> Option<Rc
     }
 
     // Close button.
-    let tab_child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let tab_child = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     let tab_label = gtk::Label::new(Some(&name));
-    tab_label.add_css_class("lc-tiny");
     tab_child.append(&tab_label);
+    let dot = gtk::Label::new(Some("\u{25cf}"));
+    dot.add_css_class("lc-tab-dot");
+    tab_child.append(&dot);
     let close = gtk::Button::from_icon_name("lc-window-close-symbolic");
-    close.add_css_class("lc-header-button");
+    close.add_css_class("lc-tab-close");
     close.set_has_frame(false);
     tab_child.append(&close);
     {
@@ -1041,12 +1073,7 @@ fn settle_review(file: &OpenFile) {
     clear_diff_marks(file);
     file.ai_badge.set_text("Review changes");
     file.ai_badge.set_visible(true);
-    let name = file
-        .path
-        .file_name()
-        .map(|name| name.to_string_lossy().to_string())
-        .unwrap_or_else(|| "file".to_string());
-    file.tab.set_label(&name);
+    clear_tab_dirty(file);
     file.gutter.queue_draw();
 }
 
@@ -1071,12 +1098,7 @@ fn accept_review(file: &Rc<OpenFile>, toast: bool) {
         buffer.set_modified(false);
         file.ai_owned.set(false);
         file.dirty.set(false);
-        let name = file
-            .path
-            .file_name()
-            .map(|name| name.to_string_lossy().to_string())
-            .unwrap_or_else(|| "file".to_string());
-        file.tab.set_label(&name);
+        clear_tab_dirty(file);
     }
     file.text.grab_focus();
     if toast && had_review {
@@ -1121,7 +1143,7 @@ fn revert_review(file: &Rc<OpenFile>) {
         .file_name()
         .map(|name| name.to_string_lossy().to_string())
         .unwrap_or_else(|| "file".to_string());
-    file.tab.set_label(&name);
+    clear_tab_dirty(file);
     file.gutter.queue_draw();
     if let Some(state) = file.state.upgrade() {
         state.toast(&format!("Reverted the AI edit to {name}"));
@@ -1407,6 +1429,20 @@ pub fn end_ai_edit(state: &Rc<UiState>, call_id: &str) {
     finalise_edit(&stream.file);
 }
 
+/// Show the unsaved marker on a tab. AI code previews live only in memory and
+/// never save to disk, so they are never marked dirty.
+fn mark_tab_dirty(file: &OpenFile) {
+    if file.path.starts_with("__ai_preview__") {
+        return;
+    }
+    file.tab.add_css_class("lc-tab-dirty");
+}
+
+/// Remove the unsaved marker from a tab.
+fn clear_tab_dirty(file: &OpenFile) {
+    file.tab.remove_css_class("lc-tab-dirty");
+}
+
 fn finalise_edit(file: &Rc<OpenFile>) {
     file.text.set_editable(true);
     file.ai_badge.set_visible(false);
@@ -1417,12 +1453,7 @@ fn finalise_edit(file: &Rc<OpenFile>) {
     let buffer = file.text.buffer();
     file.dirty.set(true);
     buffer.set_modified(true);
-    let name = file
-        .path
-        .file_name()
-        .map(|name| name.to_string_lossy().to_string())
-        .unwrap_or_else(|| "file".to_string());
-    file.tab.set_label(&format!("\u{25cf} {name}"));
+    mark_tab_dirty(file);
 
     // If the tool result has already rendered a review, its own 3 s timer
     // owns the colours. Otherwise clear the live highlights after a grace
@@ -1496,7 +1527,7 @@ pub fn save_current(state: &Rc<UiState>) {
                 .file_name()
                 .map(|name| name.to_string_lossy().to_string())
                 .unwrap_or_default();
-            file.tab.set_label(&name);
+            clear_tab_dirty(&file);
             state.toast(&format!("Saved {name}"));
         }
         Err(error) => state.toast(&format!("Could not save: {error}")),
@@ -1560,12 +1591,7 @@ fn reload_file(widgets: &Rc<crate::state::Widgets>, canonical: &Path, force: boo
         // `set_text` fires `changed`, which marks the tab dirty; the buffer now
         // matches disk, so clear the marker again.
         file.dirty.set(false);
-        let name = file
-            .path
-            .file_name()
-            .map(|name| name.to_string_lossy().to_string())
-            .unwrap_or_else(|| "file".to_string());
-        file.tab.set_label(&name);
+        clear_tab_dirty(&file);
     } else if force && !canonical.exists() {
         // The file was never written (an interrupted `create_file` or
         // `write_file`). Drop the half-streamed buffer so the editor does not
@@ -1576,12 +1602,7 @@ fn reload_file(widgets: &Rc<crate::state::Widgets>, canonical: &Path, force: boo
         buffer.set_modified(false);
         file.ai_owned.set(false);
         file.dirty.set(false);
-        let name = file
-            .path
-            .file_name()
-            .map(|name| name.to_string_lossy().to_string())
-            .unwrap_or_else(|| "file".to_string());
-        file.tab.set_label(&name);
+        clear_tab_dirty(&file);
     }
 }
 
@@ -1642,11 +1663,9 @@ pub fn open_code_preview(state: &Rc<UiState>, tab_key: &str, label: &str, code: 
     page_header.set_margin_end(6);
     page_header.set_margin_top(3);
     page_header.set_margin_bottom(3);
-    page_header.add_css_class("lc-tabstrip");
+    page_header.add_css_class("lc-editor-header");
     let path_label = gtk::Label::new(Some(&format!("✦ AI — {label}")));
-    path_label.add_css_class("lc-mono");
-    path_label.add_css_class("lc-tiny");
-    path_label.add_css_class("lc-dim");
+    path_label.add_css_class("lc-editor-path");
     path_label.set_xalign(0.0);
     path_label.set_hexpand(true);
     page_header.append(&path_label);
@@ -1724,12 +1743,11 @@ pub fn open_code_preview(state: &Rc<UiState>, tab_key: &str, label: &str, code: 
     }
 
     // Close button.
-    let tab_child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let tab_child = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     let tab_lbl = gtk::Label::new(Some(label));
-    tab_lbl.add_css_class("lc-tiny");
     tab_child.append(&tab_lbl);
     let close = gtk::Button::from_icon_name("lc-window-close-symbolic");
-    close.add_css_class("lc-header-button");
+    close.add_css_class("lc-tab-close");
     close.set_has_frame(false);
     tab_child.append(&close);
     {
